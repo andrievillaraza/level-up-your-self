@@ -1,0 +1,25 @@
+# operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# editor settings
+.vscode/
+.idea/
+
+# temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+
+# logs
+*.log
+
+# environment variables
+.env
+.env.*
+!.env.example
+
+# dependencies
+node_modules/
