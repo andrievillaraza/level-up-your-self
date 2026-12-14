@@ -1,18 +1,54 @@
+/**
+ * manages room navigation, navigation history, and room access.
+ */
+
 import { initialRoom } from "../data/rooms.js";
 import { renderScene, getCurrentRoom } from "./scene.js";
+import { getState, updateState } from "./state.js";
+import { saveProgress } from "./storage.js";
+import { isRoomUnlocked } from "./progress.js";
 
 const history = [];
 
 let interactionHandler = null;
 
-export function initializeNavigation(onInteract) {
-    interactionHandler = onInteract;
+function saveRoom(roomId) {
+    updateState((state) => {
+        state.currentRoom = roomId;
+    });
+
+    saveProgress();
+}
+
+export function initializeNavigation(onInteraction) {
+    interactionHandler = onInteraction;
+
     history.length = 0;
 
-    renderScene(initialRoom, interactionHandler);
+    let roomId = getState().currentRoom;
+
+    if (!isRoomUnlocked(roomId)) {
+        roomId = initialRoom;
+    }
+
+    if (!renderScene(roomId, interactionHandler)) {
+        roomId = initialRoom;
+
+        if (!renderScene(roomId, interactionHandler)) {
+            return false;
+        }
+    }
+
+    saveRoom(roomId);
+
+    return true;
 }
 
 export function navigateTo(roomId) {
+    if (!isRoomUnlocked(roomId)) {
+        return false;
+    }
+
     const previousRoom = getCurrentRoom();
 
     if (previousRoom === roomId) {
@@ -23,38 +59,49 @@ export function navigateTo(roomId) {
         return false;
     }
 
-    if (previousRoom !== null) {
+    if (previousRoom) {
         history.push(previousRoom);
     }
+
+    saveRoom(roomId);
 
     return true;
 }
 
 export function goBack() {
-    if (history.length === 0) {
-        return false;
-    }
+    while (history.length > 0) {
+        const previousRoom = history.pop();
 
-    const previousRoom = history[history.length - 1];
+        if (!isRoomUnlocked(previousRoom)) {
+            continue;
+        }
 
-    if (!renderScene(previousRoom, interactionHandler)) {
-        return false;
-    }
+        if (renderScene(previousRoom, interactionHandler)) {
+            saveRoom(previousRoom);
 
-    history.pop();
-
-    return true;
-}
-
-export function returnToLobby() {
-    if (renderScene(initialRoom, interactionHandler)) {
-        history.length = 0;
-        return true;
+            return true;
+        }
     }
 
     return false;
 }
 
+export function returnToLobby() {
+    if (!isRoomUnlocked("lobby")) {
+        return false;
+    }
+
+    if (!renderScene("lobby", interactionHandler)) {
+        return false;
+    }
+
+    history.length = 0;
+
+    saveRoom("lobby");
+
+    return true;
+}
+
 export function canGoBack() {
-    return history.length > 0;
+    return history.some((roomId) => isRoomUnlocked(roomId));
 }

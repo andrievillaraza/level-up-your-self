@@ -14,31 +14,39 @@
     <script type="module" src="./js/main.js"></script>
   </head>
   <body>
-    <main id="app">
-      <section id="museum" aria-label="Interactive museum">
-        <header id="museum-header">
-          <h1>Level Up Your Self</h1>
-          <p id="room-name">Museum Lobby</p>
-        </header>
+    <body>
+      <main id="app">
+        <section id="menu-screen" aria-label="main menu" hidden>
+          <div id="menu-content"></div>
+        </section>
 
-        <div id="scene">
-          <img id="scene-background" alt="" />
-          <div id="hotspots"></div>
-        </div>
+        <section id="museum" aria-label="interactive museum">
+          <div id="scene">
+            <img id="scene-background" alt="" />
+            <div id="hotspots"></div>
 
-        <footer id="museum-controls">
-          <button id="journal-button" type="button">Journal</button>
-          <button id="map-button" type="button">Map</button>
-          <button id="settings-button" type="button">Settings</button>
-        </footer>
-      </section>
+            <div id="scene-ui">
+              <div id="top-bar">
+                <h1 id="game-title">Level Up Your Self</h1>
+                <p id="room-name">Museum Lobby</p>
+                <div id="progress-tracker"></div>
+              </div>
 
-      <dialog id="exhibit-dialog">
-        <h2 id="exhibit-title"></h2>
-        <div id="exhibit-content"></div>
+              <div id="bottom-bar">
+                <button id="journal-button" type="button">Journal</button>
+                <button id="map-button" type="button">Map</button>
+                <button id="settings-button" type="button">Settings</button>
+              </div>
+            </div>
+          </div>
+        </section>
 
-        <button id="close-dialog" type="button">Close</button>
-      </dialog>
-    </main>
+        <dialog id="exhibit-dialog">
+          <h2 id="exhibit-title"></h2>
+          <div id="exhibit-content"></div>
+          <button id="close-dialog" type="button">Close</button>
+        </dialog>
+      </main>
+    </body>
   </body>
 </html>

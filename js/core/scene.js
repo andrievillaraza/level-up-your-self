@@ -1,3 +1,5 @@
+/** manages scene rendering and displays room backgrounds. */
+
 import { rooms } from "../data/rooms.js";
 import { renderHotspots, clearHotspots } from "./hotspots.js";
 

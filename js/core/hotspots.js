@@ -1,3 +1,5 @@
+/** creates and manages interactive areas within museum scenes. */
+
 export function renderHotspots(hotspots, onInteract) {
     const container = document.getElementById("hotspots");
 
