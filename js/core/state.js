@@ -1,104 +1,106 @@
 /** manages the player's game state, answers, and progress. */
 
 function createInitialState() {
-    return {
-        version: 1,
-        currentRoom: "opening",
-        journeyStarted: false,
-        journeyCompleted: false,
+  return {
+    version: 1,
+    currentRoom: "opening",
+    journeyStarted: false,
+    journeyCompleted: false,
 
-        player: {
-            traits: [],
-            possessions: []
-        },
+    player: {
+      traits: [],
+      possessions: [],
+    },
 
-        opening: {
-            mirror: false,
-            wardrobe: false,
-            journal: false
-        },
+    opening: {
+      mirror: false,
+      wardrobe: false,
+      journal: false,
+    },
 
-        galleries: {
-            material: {
-                completed: false,
-                completedExhibits: []
-            },
-            spiritual: {
-                completed: false,
-                completedExhibits: []
-            },
-            filipino: {
-                completed: false,
-                completedExhibits: []
-            },
-            meaning: {
-                completed: false,
-                completedExhibits: []
-            },
-            growth: {
-                completed: false,
-                completedExhibits: []
-            }
-        },
+    galleries: {
+      material: {
+        completed: false,
+        completedExhibits: [],
+      },
+      spiritual: {
+        completed: false,
+        completedExhibits: [],
+      },
+      filipino: {
+        completed: false,
+        completedExhibits: [],
+      },
+      meaning: {
+        completed: false,
+        completedExhibits: [],
+      },
+      growth: {
+        completed: false,
+        completedExhibits: [],
+      },
+    },
 
-        artifacts: [],
-        answers: {},
-        reflections: {},
+    artifacts: [],
+    answers: {},
+    reflections: {},
 
-        growthPlan: {
-            strength: "",
-            improvement: "",
-            goal: "",
-            action: ""
-        },
+    growthPlan: {
+      strength: "",
+      improvement: "",
+      goal: "",
+      action: "",
+    },
 
-        finalReflection: {
-            material: "",
-            spiritual: [],
-            filipino: {
-                preserve: [],
-                improve: ""
-            },
-            meaning: "",
-            growth: {
-                strengths: [],
-                improvement: "",
-                goal: "",
-                deadline: ""
-            }
-        },
+    finalReflection: {
+      material: "",
+      spiritual: [],
+      filipino: {
+        preserve: [],
+        improve: "",
+      },
+      meaning: "",
+      growth: {
+        strengths: [],
+        improvement: "",
+        goal: "",
+        deadline: "",
+      },
+    },
 
-        settings: {
-            musicEnabled: true,
-            soundEnabled: true
-        }
-    };
+    settings: {
+      musicEnabled: true,
+      soundEnabled: true,
+      musicVolume: 0.4,
+      soundVolume: 0.7,
+    },
+  };
 }
 
 let state = createInitialState();
 
 export function getState() {
-    return structuredClone(state);
+  return structuredClone(state);
 }
 
 export function updateState(updater) {
-    const nextState = structuredClone(state);
+  const nextState = structuredClone(state);
 
-    updater(nextState);
+  updater(nextState);
 
-    state = nextState;
+  state = nextState;
 
-    return getState();
+  return getState();
 }
 
 export function replaceState(savedState) {
-    state = structuredClone(savedState);
+  state = structuredClone(savedState);
 
-    return getState();
+  return getState();
 }
 
 export function resetState() {
-    state = createInitialState();
+  state = createInitialState();
 
-    return getState();
+  return getState();
 }

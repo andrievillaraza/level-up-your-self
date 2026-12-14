@@ -463,6 +463,35 @@ export const rooms = {
       },
     ],
   },
+
+  reflection: {
+    id: "reflection",
+    name: "The Room of Becoming",
+    background: "./assets/backgrounds/reflection.png",
+
+    hotspots: [
+      {
+        id: "reflection-start",
+        label: "Begin Final Reflection",
+        type: "reflection",
+        target: "start",
+        x: 30,
+        y: 25,
+        width: 40,
+        height: 40,
+      },
+      {
+        id: "reflection-exit",
+        label: "Return to Central Hall",
+        type: "navigation",
+        target: "lobby",
+        x: 35,
+        y: 70,
+        width: 30,
+        height: 12,
+      },
+    ],
+  },
 };
 
 export const initialRoom = "opening";

@@ -6,11 +6,15 @@ import { initializeNavigation, navigateTo } from "./core/navigation.js";
 import { initializeExhibit, openExhibit } from "./components/exhibit.js";
 import { setHotspotDebug } from "./core/hotspots.js";
 import { loadProgress, saveProgress } from "./core/storage.js";
-import { getState, updateState } from "./core/state.js";
+import { getState, updateState, resetState } from "./core/state.js";
 import { renderProgressTracker } from "./components/progress-tracker.js";
 import { openOpeningObject } from "./components/opening.js";
 import { renderMainMenu } from "./components/menu.js";
 import { openJournal } from "./components/journal.js";
+import { openFinalReflection } from "./components/final-reflection.js";
+import { openSelfMap } from "./components/self-map.js";
+import { openEnding } from "./components/ending.js";
+import { openMap } from "./components/map.js";
 import { isRoomUnlocked, isOpeningComplete } from "./core/progress.js";
 
 const menuScreen = document.getElementById("menu-screen");
@@ -19,6 +23,7 @@ const museum = document.getElementById("museum");
 const progressTracker = document.getElementById("progress-tracker");
 const exhibitDialog = document.getElementById("exhibit-dialog");
 const journalButton = document.getElementById("journal-button");
+const mapButton = document.getElementById("map-button");
 
 function updateProgressTracker() {
     renderProgressTracker(progressTracker);
@@ -95,6 +100,120 @@ function handleNavigation(roomId) {
     updateProgressTracker();
 }
 
+function handleMap() {
+    openMap(handleNavigation);
+}
+
+function handleSelfMap() {
+    openSelfMap(showEndingScene);
+}
+
+function showEndingScene() {
+    if (!getState().journeyCompleted) return;
+
+    exhibitDialog.close();
+
+    navigateTo("opening");
+
+    updateProgressTracker();
+
+    openEnding({
+        onReviewJournal: openJournal,
+        onRevisitGalleries: revisitGalleries,
+        onRestartJourney: restartJourney
+    });
+}
+
+function revisitGalleries() {
+    exhibitDialog.close();
+
+    navigateTo("lobby");
+
+    updateProgressTracker();
+}
+
+function restartJourney() {
+    const previousState = getState();
+
+    resetState();
+
+    updateState((state) => {
+        state.journeyStarted = true;
+        state.currentRoom = "opening";
+        state.settings = previousState.settings;
+    });
+
+    if (!saveProgress()) {
+        updateState((state) => {
+            Object.assign(state, previousState);
+        });
+
+        window.alert(
+            "Unable to save the new journey. Your previous progress has been restored."
+        );
+
+        return;
+    }
+
+    exhibitDialog.close();
+
+    showMuseum();
+}
+
+function handleFinalReflection() {
+    if (!isRoomUnlocked("reflection")) {
+        showLockedRoom("reflection");
+        return;
+    }
+
+    if (getState().journeyCompleted) {
+        showCompletedReflectionOptions();
+        return;
+    }
+
+    openFinalReflection(handleSelfMap);
+}
+
+function showCompletedReflectionOptions() {
+    const title = document.getElementById("exhibit-title");
+    const content = document.getElementById("exhibit-content");
+
+    title.textContent = "The Room of Becoming";
+
+    content.replaceChildren();
+
+    const message = document.createElement("p");
+
+    message.textContent =
+        "You have completed your final reflection. You may revisit your Self Map or revise your discoveries.";
+
+    const actions = document.createElement("div");
+    actions.className = "self-map-actions";
+
+    const viewButton = document.createElement("button");
+
+    viewButton.type = "button";
+    viewButton.textContent = "View My Self Map";
+    viewButton.addEventListener("click", handleSelfMap);
+
+    const reviseButton = document.createElement("button");
+
+    reviseButton.type = "button";
+    reviseButton.textContent = "Revise My Reflection";
+
+    reviseButton.addEventListener("click", () => {
+        openFinalReflection(handleSelfMap);
+    });
+
+    actions.append(viewButton, reviseButton);
+
+    content.append(message, actions);
+
+    if (!exhibitDialog.open) {
+        exhibitDialog.showModal();
+    }
+}
+
 function handleInteraction(hotspot) {
     switch (hotspot.type) {
         case "navigation":
@@ -107,6 +226,10 @@ function handleInteraction(hotspot) {
 
         case "opening":
             openOpeningObject(hotspot.target);
+            break;
+
+        case "reflection":
+            handleFinalReflection();
             break;
 
         default:
@@ -122,6 +245,7 @@ function initializeApp() {
     initializeExhibit();
 
     journalButton.addEventListener("click", openJournal);
+    mapButton.addEventListener("click", handleMap);
 
     exhibitDialog.addEventListener(
         "close",
