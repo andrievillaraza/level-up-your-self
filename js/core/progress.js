@@ -1,6 +1,6 @@
 /** manages exhibit completion, artifact collection, and room unlocking. */
 
-import { getState, updateState } from "./state.js";
+import { getState, updateState, replaceState } from "./state.js";
 import { saveProgress } from "./storage.js";
 
 const galleryRequirements = {
@@ -27,9 +27,9 @@ const galleryRequirements = {
 };
 
 export function completeOpeningObject(objectId) {
-    const state = getState();
+    const previousState = getState();
 
-    if (!Object.hasOwn(state.opening, objectId)) {
+    if (!Object.hasOwn(previousState.opening, objectId)) {
         return false;
     }
 
@@ -37,7 +37,10 @@ export function completeOpeningObject(objectId) {
         state.opening[objectId] = true;
     });
 
-    saveProgress();
+    if (!saveProgress()) {
+        replaceState(previousState);
+        return false;
+    }
 
     return true;
 }
@@ -54,6 +57,8 @@ export function completeExhibit(galleryId, exhibitId) {
     if (!requirements || !requirements.exhibits.includes(exhibitId)) {
         return false;
     }
+
+    const previousState = getState();
 
     updateState((state) => {
         const gallery = state.galleries[galleryId];
@@ -75,7 +80,10 @@ export function completeExhibit(galleryId, exhibitId) {
         }
     });
 
-    saveProgress();
+    if (!saveProgress()) {
+        replaceState(previousState);
+        return false;
+    }
 
     return true;
 }

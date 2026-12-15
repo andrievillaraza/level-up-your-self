@@ -5,6 +5,7 @@
 import { initializeNavigation, navigateTo } from "./core/navigation.js";
 import { initializeExhibit, openExhibit } from "./components/exhibit.js";
 import { setHotspotDebug } from "./core/hotspots.js";
+import { refreshTestingPanel } from "./core/scene.js";
 import { loadProgress, saveProgress } from "./core/storage.js";
 import { getState, updateState, resetState } from "./core/state.js";
 import { renderProgressTracker } from "./components/progress-tracker.js";
@@ -31,327 +32,324 @@ const settingsButton = document.getElementById("settings-button");
 let activeMusic = "menu";
 
 function updateProgressTracker() {
-    renderProgressTracker(progressTracker);
+  renderProgressTracker(progressTracker);
 }
 
 function changeMusic(roomId) {
-    activeMusic = roomId;
-    playMusic(roomId);
+  activeMusic = roomId;
+  playMusic(roomId);
 }
 
 function restoreExistingJourney() {
-    const state = getState();
+  const state = getState();
 
-    const hasProgress =
-        state.artifacts.length > 0 ||
-        Object.keys(state.answers).length > 0 ||
-        Object.keys(state.reflections).length > 0 ||
-        Object.values(state.opening).some(Boolean);
+  const hasProgress =
+    state.artifacts.length > 0 ||
+    Object.keys(state.answers).length > 0 ||
+    Object.keys(state.reflections).length > 0 ||
+    Object.values(state.opening).some(Boolean);
 
-    if (hasProgress && !state.journeyStarted) {
-        updateState((state) => {
-            state.journeyStarted = true;
-        });
+  if (hasProgress && !state.journeyStarted) {
+    updateState((state) => {
+      state.journeyStarted = true;
+    });
 
-        saveProgress();
-    }
+    saveProgress();
+  }
 }
 
 function initializeSettings() {
-    updateState((state) => {
-        state.settings = {
-            musicEnabled: true,
-            soundEnabled: true,
-            musicVolume: 0.4,
-            soundVolume: 0.7,
-            ...state.settings
-        };
-    });
+  updateState((state) => {
+    state.settings = {
+      musicEnabled: true,
+      soundEnabled: true,
+      musicVolume: 0.4,
+      soundVolume: 0.7,
+      ...state.settings,
+    };
+  });
 }
 
 function initializeAudio() {
-    document.addEventListener("click", () => {
-        unlockAudio();
-        playMusic(activeMusic);
-    }, { once: true, capture: true });
+  document.addEventListener(
+    "click",
+    () => {
+      unlockAudio();
+      playMusic(activeMusic);
+    },
+    { once: true, capture: true },
+  );
 }
 
 function showMainMenu() {
-    museum.hidden = true;
-    menuScreen.hidden = false;
+  museum.hidden = true;
+  menuScreen.hidden = false;
 
-    renderMainMenu(
-        menuContent,
-        showMuseum,
-        showMuseum
-    );
+  renderMainMenu(menuContent, showMuseum, showMuseum);
 
-    changeMusic("menu");
+  changeMusic("menu");
 }
 
 function showMuseum() {
-    menuScreen.hidden = true;
-    museum.hidden = false;
+  menuScreen.hidden = true;
+  museum.hidden = false;
 
-    initializeNavigation(handleInteraction);
+  initializeNavigation(handleInteraction);
 
-    updateProgressTracker();
+  updateProgressTracker();
 
-    setHotspotDebug(true);
+  setHotspotDebug(true);
 
-    changeMusic(getState().currentRoom);
+  changeMusic(getState().currentRoom);
 }
 
 function showLockedRoom(roomId) {
-    let message;
+  let message;
 
-    if (!isOpeningComplete()) {
-        message =
-            "Complete your discoveries in the mirror, wardrobe, and journal before leaving the bedroom.";
-    } else if (roomId === "reflection") {
-        message =
-            "Collect all five gallery artifacts to unlock the Room of Becoming.";
-    } else {
-        message = "This room is not yet accessible.";
-    }
+  if (!isOpeningComplete()) {
+    message =
+      "Complete your discoveries in the mirror, wardrobe, and journal before leaving the bedroom.";
+  } else if (roomId === "reflection") {
+    message =
+      "Collect all five gallery artifacts to unlock the Room of Becoming.";
+  } else {
+    message = "This room is not yet accessible.";
+  }
 
-    openExhibit({
-        title: "Door Locked",
-        description: message,
-        required: false
-    });
+  openExhibit({
+    title: "Door Locked",
+    description: message,
+    required: false,
+  });
 }
 
 function handleNavigation(roomId) {
-    if (!isRoomUnlocked(roomId)) {
-        playSound("incorrect");
+  if (!isRoomUnlocked(roomId)) {
+    playSound("incorrect");
 
-        showLockedRoom(roomId);
-        return;
-    }
+    showLockedRoom(roomId);
+    return;
+  }
 
-    navigateTo(roomId);
+  navigateTo(roomId);
 
-    const currentRoom = getState().currentRoom;
+  const currentRoom = getState().currentRoom;
 
-    if (currentRoom === roomId) {
-        playSound("door");
-        changeMusic(currentRoom);
-    }
+  if (currentRoom === roomId) {
+    playSound("door");
+    changeMusic(currentRoom);
+  }
 
-    updateProgressTracker();
+  updateProgressTracker();
 }
 
 function handleJournal() {
-    playSound("journal");
+  playSound("journal");
 
-    openJournal();
+  openJournal();
 }
 
 function handleMap() {
-    playSound("click");
+  playSound("click");
 
-    openMap(handleNavigation);
+  openMap(handleNavigation);
 }
 
 function handleSettings() {
-    playSound("click");
+  playSound("click");
 
-    openSettings({
-        onMainMenu: returnToMainMenu,
-        onRestartJourney: restartJourney
-    });
+  openSettings({
+    onMainMenu: returnToMainMenu,
+    onRestartJourney: restartJourney,
+  });
 }
 
 function returnToMainMenu() {
-    if (!saveProgress()) {
-        window.alert(
-            "Unable to save your progress. Please try again."
-        );
+  if (!saveProgress()) {
+    window.alert("Unable to save your progress. Please try again.");
 
-        return;
-    }
+    return;
+  }
 
-    exhibitDialog.close();
+  exhibitDialog.close();
 
-    showMainMenu();
+  showMainMenu();
 }
 
 function handleSelfMap() {
-    openSelfMap(showEndingScene);
+  openSelfMap(showEndingScene);
 }
 
 function showEndingScene() {
-    if (!getState().journeyCompleted) return;
+  if (!getState().journeyCompleted) return;
 
-    exhibitDialog.close();
+  exhibitDialog.close();
 
-    navigateTo("opening");
+  navigateTo("opening");
 
-    updateProgressTracker();
+  updateProgressTracker();
 
-    openEnding({
-        onReviewJournal: handleJournal,
-        onRevisitGalleries: revisitGalleries,
-        onRestartJourney: restartJourney
-    });
+  openEnding({
+    onReviewJournal: handleJournal,
+    onRevisitGalleries: revisitGalleries,
+    onRestartJourney: restartJourney,
+  });
 
-    changeMusic("ending");
+  changeMusic("ending");
 
-    playSound("complete");
+  playSound("complete");
 }
 
 function revisitGalleries() {
-    exhibitDialog.close();
+  exhibitDialog.close();
 
-    handleNavigation("lobby");
+  handleNavigation("lobby");
 }
 
 function restartJourney() {
-    const previousState = getState();
+  const previousState = getState();
 
-    resetState();
+  resetState();
 
+  updateState((state) => {
+    state.journeyStarted = true;
+    state.currentRoom = "opening";
+    state.settings = previousState.settings;
+  });
+
+  if (!saveProgress()) {
     updateState((state) => {
-        state.journeyStarted = true;
-        state.currentRoom = "opening";
-        state.settings = previousState.settings;
+      Object.assign(state, previousState);
     });
 
-    if (!saveProgress()) {
-        updateState((state) => {
-            Object.assign(state, previousState);
-        });
+    window.alert(
+      "Unable to save the new journey. Your previous progress has been restored.",
+    );
 
-        window.alert(
-            "Unable to save the new journey. Your previous progress has been restored."
-        );
+    return;
+  }
 
-        return;
-    }
+  exhibitDialog.close();
 
-    exhibitDialog.close();
-
-    showMuseum();
+  showMuseum();
 }
 
 function handleFinalReflection() {
-    if (!isRoomUnlocked("reflection")) {
-        showLockedRoom("reflection");
-        return;
-    }
+  if (!isRoomUnlocked("reflection")) {
+    showLockedRoom("reflection");
+    return;
+  }
 
-    if (getState().journeyCompleted) {
-        showCompletedReflectionOptions();
-        return;
-    }
+  if (getState().journeyCompleted) {
+    showCompletedReflectionOptions();
+    return;
+  }
 
-    openFinalReflection(handleSelfMap);
+  openFinalReflection(handleSelfMap);
 }
 
 function showCompletedReflectionOptions() {
-    const title = document.getElementById("exhibit-title");
-    const content = document.getElementById("exhibit-content");
+  const title = document.getElementById("exhibit-title");
+  const content = document.getElementById("exhibit-content");
 
-    title.textContent = "The Room of Becoming";
+  title.textContent = "The Room of Becoming";
 
-    content.replaceChildren();
+  content.replaceChildren();
 
-    const message = document.createElement("p");
+  const message = document.createElement("p");
 
-    message.textContent =
-        "You have completed your final reflection. You may revisit your Self Map or revise your discoveries.";
+  message.textContent =
+    "You have completed your final reflection. You may revisit your Self Map or revise your discoveries.";
 
-    const actions = document.createElement("div");
-    actions.className = "self-map-actions";
+  const actions = document.createElement("div");
+  actions.className = "self-map-actions";
 
-    const viewButton = document.createElement("button");
+  const viewButton = document.createElement("button");
 
-    viewButton.type = "button";
-    viewButton.textContent = "View My Self Map";
-    viewButton.addEventListener("click", handleSelfMap);
+  viewButton.type = "button";
+  viewButton.textContent = "View My Self Map";
+  viewButton.addEventListener("click", handleSelfMap);
 
-    const reviseButton = document.createElement("button");
+  const reviseButton = document.createElement("button");
 
-    reviseButton.type = "button";
-    reviseButton.textContent = "Revise My Reflection";
+  reviseButton.type = "button";
+  reviseButton.textContent = "Revise My Reflection";
 
-    reviseButton.addEventListener("click", () => {
-        openFinalReflection(handleSelfMap);
-    });
+  reviseButton.addEventListener("click", () => {
+    openFinalReflection(handleSelfMap);
+  });
 
-    actions.append(viewButton, reviseButton);
+  actions.append(viewButton, reviseButton);
 
-    content.append(message, actions);
+  content.append(message, actions);
 
-    if (!exhibitDialog.open) {
-        exhibitDialog.showModal();
-    }
+  if (!exhibitDialog.open) {
+    exhibitDialog.showModal();
+  }
 }
 
 function handleInteraction(hotspot) {
-    switch (hotspot.type) {
-        case "navigation":
-            handleNavigation(hotspot.target);
-            break;
+  switch (hotspot.type) {
+    case "navigation":
+      handleNavigation(hotspot.target);
+      break;
 
-        case "exhibit":
-            playSound("click");
-            openExhibit(hotspot.exhibit);
-            break;
+    case "exhibit":
+      playSound("click");
+      openExhibit(hotspot.exhibit);
+      break;
 
-        case "opening":
-            playSound("click");
-            openOpeningObject(hotspot.target);
-            break;
+    case "opening":
+      playSound("click");
+      openOpeningObject(hotspot.target);
+      break;
 
-        case "reflection":
-            playSound("click");
-            handleFinalReflection();
-            break;
+    case "reflection":
+      playSound("click");
+      handleFinalReflection();
+      break;
 
-        default:
-            console.warn("Unknown hotspot type:", hotspot.type);
-    }
+    default:
+      console.warn("Unknown hotspot type:", hotspot.type);
+  }
 }
 
 function handleDialogClose() {
-    updateProgressTracker();
+  updateProgressTracker();
 
-    if (museum.hidden) return;
+  if (museum.hidden) return;
 
-    const currentRoom = getState().currentRoom;
+  refreshTestingPanel();
 
-    if (activeMusic === "ending" && currentRoom === "opening") {
-        if (exhibitDialog.open) return;
-    }
+  const currentRoom = getState().currentRoom;
 
-    if (activeMusic !== currentRoom) {
-        changeMusic(currentRoom);
-    }
+  if (activeMusic === "ending" && currentRoom === "opening") {
+    if (exhibitDialog.open) return;
+  }
+
+  if (activeMusic !== currentRoom) {
+    changeMusic(currentRoom);
+  }
 }
 
 function initializeApp() {
-    loadProgress();
+  loadProgress();
 
-    initializeSettings();
+  initializeSettings();
 
-    restoreExistingJourney();
+  restoreExistingJourney();
 
-    initializeExhibit();
+  initializeExhibit();
 
-    initializeAudio();
+  initializeAudio();
 
-    journalButton.addEventListener("click", handleJournal);
-    mapButton.addEventListener("click", handleMap);
-    settingsButton.addEventListener("click", handleSettings);
+  journalButton.addEventListener("click", handleJournal);
+  mapButton.addEventListener("click", handleMap);
+  settingsButton.addEventListener("click", handleSettings);
 
-    exhibitDialog.addEventListener(
-        "close",
-        handleDialogClose
-    );
+  exhibitDialog.addEventListener("close", handleDialogClose);
 
-    showMainMenu();
+  showMainMenu();
 }
 
 initializeApp();

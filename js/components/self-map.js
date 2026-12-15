@@ -4,6 +4,7 @@
 
 import { getState } from "../core/state.js";
 import { getActivity } from "../data/activities.js";
+import { setButtonIcon } from "./icons.js";
 
 const dialog = document.getElementById("exhibit-dialog");
 const title = document.getElementById("exhibit-title");
@@ -52,7 +53,7 @@ export function openSelfMap(onContinue) {
 
     const printButton = document.createElement("button");
     printButton.type = "button";
-    printButton.textContent = "Print / Save as PDF";
+    setButtonIcon(printButton, "print", "Print My Self Map");
 
     printButton.addEventListener("click", () => {
         window.print();

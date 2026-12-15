@@ -7,16 +7,16 @@ import { renderReflection } from "./reflection.js";
 import { renderGrowthPlanner } from "./growth-planner.js";
 import { renderValuePractice } from "./value-practice.js";
 import { renderPathwayExplanation } from "./pathway-explanation.js";
-import { getState, updateState } from "../core/state.js";
+import { getState, updateState, replaceState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
 import { returnToLobby } from "../core/navigation.js";
 import { getGalleryArtifact } from "../data/artifacts.js";
 
 import {
-    completeExhibit,
-    isExhibitComplete,
-    isGalleryComplete,
-    getOverallProgress
+  completeExhibit,
+  isExhibitComplete,
+  isGalleryComplete,
+  getOverallProgress,
 } from "../core/progress.js";
 
 const dialog = document.getElementById("exhibit-dialog");
@@ -25,278 +25,315 @@ const content = document.getElementById("exhibit-content");
 const closeButton = document.getElementById("close-dialog");
 
 export function initializeExhibit() {
-    closeButton.addEventListener("click", closeExhibit);
+  closeButton.addEventListener("click", closeExhibit);
 
-    dialog.addEventListener("cancel", (event) => {
-        event.preventDefault();
-    });
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+  });
 }
 
 export function openExhibit(exhibit) {
-    if (!exhibit) return;
+  if (!exhibit) return;
 
-    title.textContent = exhibit.title;
-    content.replaceChildren();
+  title.textContent = exhibit.title;
+  content.replaceChildren();
 
-    const description = document.createElement("p");
-    description.textContent = exhibit.description;
+  const description = document.createElement("p");
+  description.textContent = exhibit.description;
 
-    content.append(description);
+  content.append(description);
 
-    if (exhibit.concept) {
-        const concept = document.createElement("p");
+  if (exhibit.concept) {
+    const concept = document.createElement("p");
 
-        concept.className = "exhibit-concept";
-        concept.textContent = exhibit.concept;
+    concept.className = "exhibit-concept";
+    concept.textContent = exhibit.concept;
 
-        content.append(concept);
-    }
+    content.append(concept);
+  }
 
-    if (exhibit.gallery === "material") {
-        showEarlierDiscoveries(exhibit);
-    }
+  if (exhibit.gallery === "material") {
+    showEarlierDiscoveries(exhibit);
+  }
 
-    if (exhibit.required && exhibit.activityId) {
-        showActivityButton(exhibit);
-    }
+  if (exhibit.required && exhibit.activityId) {
+    showActivityButton(exhibit);
+  }
 
-    if (!dialog.open) {
-        dialog.showModal();
-    }
+  if (!dialog.open) {
+    dialog.showModal();
+  }
 }
 
 function showEarlierDiscoveries(exhibit) {
-    const state = getState();
+  const state = getState();
 
-    let heading;
-    let answers;
+  let heading;
+  let answers;
 
-    switch (exhibit.id) {
-        case "mirror":
-            heading = "How You Describe Yourself";
-            answers = state.player.traits;
-            break;
+  switch (exhibit.id) {
+    case "mirror":
+      heading = "How You Describe Yourself";
+      answers = state.player.traits;
+      break;
 
-        case "wardrobe":
-            heading = "The Things That Represent You";
-            answers = state.player.possessions;
-            break;
+    case "wardrobe":
+      heading = "The Things That Represent You";
+      answers = state.player.possessions;
+      break;
 
-        default:
-            return;
-    }
+    default:
+      return;
+  }
 
-    const section = document.createElement("section");
-    section.className = "earlier-discoveries";
+  const section = document.createElement("section");
+  section.className = "earlier-discoveries";
 
-    const sectionTitle = document.createElement("h3");
-    sectionTitle.textContent = heading;
+  const sectionTitle = document.createElement("h3");
+  sectionTitle.textContent = heading;
 
-    const introduction = document.createElement("p");
-    introduction.textContent =
-        "These are the answers you shared at the beginning of your journey.";
+  const introduction = document.createElement("p");
+  introduction.textContent =
+    "These are the answers you shared at the beginning of your journey.";
 
-    section.append(sectionTitle, introduction);
+  section.append(sectionTitle, introduction);
 
-    if (answers.length > 0) {
-        const list = document.createElement("ul");
+  if (answers.length > 0) {
+    const list = document.createElement("ul");
 
-        answers.forEach((answer) => {
-            const item = document.createElement("li");
+    answers.forEach((answer) => {
+      const item = document.createElement("li");
 
-            item.textContent = answer;
+      item.textContent = answer;
 
-            list.append(item);
-        });
+      list.append(item);
+    });
 
-        section.append(list);
-    } else {
-        const message = document.createElement("p");
+    section.append(list);
+  } else {
+    const message = document.createElement("p");
 
-        message.textContent = "No earlier answers have been recorded.";
+    message.textContent = "No earlier answers have been recorded.";
 
-        section.append(message);
-    }
+    section.append(message);
+  }
 
-    content.append(section);
+  content.append(section);
+}
+
+function saveActivityAnswer(answerKey, answer, onSuccess) {
+  const previousState = getState();
+
+  updateState((state) => {
+    state.answers[answerKey] = answer;
+  });
+
+  if (saveProgress()) {
+    onSuccess();
+    return;
+  }
+
+  replaceState(previousState);
+
+  title.textContent = "Unable to Save";
+  content.replaceChildren();
+
+  const message = document.createElement("p");
+
+  message.textContent = "Your answer could not be saved. Please try again.";
+
+  const retryButton = document.createElement("button");
+
+  retryButton.type = "button";
+  retryButton.textContent = "Retry Saving";
+
+  retryButton.addEventListener("click", () => {
+    saveActivityAnswer(answerKey, answer, onSuccess);
+  });
+
+  content.append(message, retryButton);
 }
 
 function showActivityButton(exhibit) {
-    const completed = isExhibitComplete(
-        exhibit.gallery,
-        exhibit.id
-    );
+  const completed = isExhibitComplete(exhibit.gallery, exhibit.id);
 
-    const button = document.createElement("button");
-    button.type = "button";
+  const button = document.createElement("button");
+  button.type = "button";
 
-    button.textContent = completed
-        ? "Revisit Activity"
-        : "Start Activity";
+  button.textContent = completed ? "Revisit Activity" : "Start Activity";
 
-    if (completed) {
-        const status = document.createElement("p");
-        status.textContent = "You have already completed this exhibit.";
+  if (completed) {
+    const status = document.createElement("p");
 
-        content.append(status);
-    }
+    status.textContent = "You have already completed this exhibit.";
 
-    button.addEventListener("click", () => {
-        renderActivity(
-            exhibit.activityId,
-            content,
-            (answer) => {
-                updateState((state) => {
-                    state.answers[exhibit.activityId] = answer;
-                });
+    content.append(status);
+  }
 
-                saveProgress();
+  button.addEventListener("click", () => {
+    renderActivity(exhibit.activityId, content, (answer) => {
+      saveActivityAnswer(exhibit.activityId, answer, () => {
+        title.textContent = exhibit.title;
 
-                if (
-                    exhibit.gallery === "filipino" &&
-                    exhibit.id === "bayanihan"
-                ) {
-                    showValuePractice(exhibit);
-                } else if (
-                    exhibit.gallery === "meaning" &&
-                    exhibit.id === "pathway"
-                ) {
-                    showPathwayExplanation(exhibit);
-                } else if (exhibit.growthPlanner) {
-                    showGrowthPlanner(exhibit);
-                } else {
-                    showReflection(exhibit);
-                }
-            }
-        );
+        if (exhibit.gallery === "filipino" && exhibit.id === "bayanihan") {
+          showValuePractice(exhibit);
+        } else if (exhibit.gallery === "meaning" && exhibit.id === "pathway") {
+          showPathwayExplanation(exhibit);
+        } else if (exhibit.growthPlanner) {
+          showGrowthPlanner(exhibit);
+        } else {
+          showReflection(exhibit);
+        }
+      });
     });
+  });
 
-    content.append(button);
+  content.append(button);
 }
 
 function showValuePractice(exhibit) {
     renderValuePractice(content, (answer) => {
-        updateState((state) => {
-            state.answers["bayanihan-practice"] = answer;
-        });
-
-        saveProgress();
-
-        showReflection(exhibit);
+        saveActivityAnswer(
+            "bayanihan-practice",
+            answer,
+            () => {
+                title.textContent = exhibit.title;
+                showReflection(exhibit);
+            }
+        );
     });
 }
 
 function showPathwayExplanation(exhibit) {
     renderPathwayExplanation(content, (answer) => {
-        updateState((state) => {
-            state.answers["pathway-explanation"] = answer;
-        });
-
-        saveProgress();
-
-        showReflection(exhibit);
+        saveActivityAnswer(
+            "pathway-explanation",
+            answer,
+            () => {
+                title.textContent = exhibit.title;
+                showReflection(exhibit);
+            }
+        );
     });
 }
 
 function showReflection(exhibit) {
-    renderReflection(exhibit, content, () => {
-        finishExhibit(exhibit);
-    });
+  renderReflection(exhibit, content, () => {
+    finishExhibit(exhibit);
+  });
 }
 
 function showGrowthPlanner(exhibit) {
-    renderGrowthPlanner(content, () => {
-        showReflection({
-            ...exhibit,
-            reflection: exhibit.reflection ??
-                "What small action can you take this week to work toward a goal?"
-        });
+  renderGrowthPlanner(content, () => {
+    showReflection({
+      ...exhibit,
+      reflection:
+        exhibit.reflection ??
+        "What small action can you take this week to work toward a goal?",
     });
+  });
 }
 
 function finishExhibit(exhibit) {
-    const wasGalleryComplete = isGalleryComplete(
-        exhibit.gallery
-    );
+  const wasGalleryComplete = isGalleryComplete(exhibit.gallery);
 
-    completeExhibit(exhibit.gallery, exhibit.id);
-
-    const galleryCompleted =
-        !wasGalleryComplete &&
-        isGalleryComplete(exhibit.gallery);
-
-    if (galleryCompleted) {
-        showGalleryCompletion(exhibit.gallery);
-    } else {
-        showExhibitCompletion(exhibit);
-    }
-}
-
-function showExhibitCompletion(exhibit) {
-    title.textContent = "Exhibit Completed";
+  if (!completeExhibit(exhibit.gallery, exhibit.id)) {
+    title.textContent = "Unable to Save";
     content.replaceChildren();
 
     const message = document.createElement("p");
 
-    message.textContent = exhibit.growthPlanner
-        ? "Your answer, personal growth plan, and reflection have been saved."
-        : "Your answer and reflection have been saved.";
+    message.textContent =
+      "Your exhibit completion could not be saved. Please try again.";
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "Continue Exploring";
+    const retryButton = document.createElement("button");
 
-    button.addEventListener("click", closeExhibit);
+    retryButton.type = "button";
+    retryButton.textContent = "Retry Saving";
 
-    content.append(message, button);
+    retryButton.addEventListener("click", () => {
+      finishExhibit(exhibit);
+    });
+
+    content.append(message, retryButton);
+
+    return;
+  }
+
+  const galleryCompleted =
+    !wasGalleryComplete && isGalleryComplete(exhibit.gallery);
+
+  if (galleryCompleted) {
+    showGalleryCompletion(exhibit.gallery);
+  } else {
+    showExhibitCompletion(exhibit);
+  }
+}
+
+function showExhibitCompletion(exhibit) {
+  title.textContent = "Exhibit Completed";
+  content.replaceChildren();
+
+  const message = document.createElement("p");
+
+  message.textContent = exhibit.growthPlanner
+    ? "Your answer, personal growth plan, and reflection have been saved."
+    : "Your answer and reflection have been saved.";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Continue Exploring";
+
+  button.addEventListener("click", closeExhibit);
+
+  content.append(message, button);
 }
 
 function showGalleryCompletion(galleryId) {
-    const artifact = getGalleryArtifact(galleryId);
-    const progress = getOverallProgress();
+  const artifact = getGalleryArtifact(galleryId);
+  const progress = getOverallProgress();
 
-    title.textContent = "Gallery Completed!";
-    content.replaceChildren();
+  title.textContent = "Gallery Completed!";
+  content.replaceChildren();
 
-    const reward = document.createElement("div");
-    reward.className = "artifact-reward";
+  const reward = document.createElement("div");
+  reward.className = "artifact-reward";
 
-    const label = document.createElement("p");
-    label.textContent = artifact
-        ? "You have earned a new artifact."
-        : "You have completed this gallery.";
+  const label = document.createElement("p");
+  label.textContent = artifact
+    ? "You have earned a new artifact."
+    : "You have completed this gallery.";
 
-    reward.append(label);
+  reward.append(label);
 
-    if (artifact) {
-        const name = document.createElement("h3");
-        name.className = "artifact-name";
-        name.textContent = artifact.name;
+  if (artifact) {
+    const name = document.createElement("h3");
+    name.className = "artifact-name";
+    name.textContent = artifact.name;
 
-        const description = document.createElement("p");
-        description.textContent = artifact.description;
+    const description = document.createElement("p");
+    description.textContent = artifact.description;
 
-        reward.append(name, description);
-    }
+    reward.append(name, description);
+  }
 
-    const counter = document.createElement("p");
-    counter.textContent =
-        `Artifacts collected: ${progress.completed}/${progress.total}`;
+  const counter = document.createElement("p");
+  counter.textContent = `Artifacts collected: ${progress.completed}/${progress.total}`;
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "Return to Central Hall";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Return to Central Hall";
 
-    button.addEventListener("click", () => {
-        returnToLobby();
-        closeExhibit();
-    });
+  button.addEventListener("click", () => {
+    returnToLobby();
+    closeExhibit();
+  });
 
-    reward.append(counter, button);
+  reward.append(counter, button);
 
-    content.append(reward);
+  content.append(reward);
 }
 
 export function closeExhibit() {
-    dialog.close();
+  dialog.close();
 }

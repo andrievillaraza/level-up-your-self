@@ -29,6 +29,12 @@ export function renderMainMenu(container, onStart, onContinue) {
     button.type = "button";
     button.textContent = label;
 
+    if (label === "Start Journey" || label === "Continue Journey") {
+      button.classList.add("button-primary");
+    } else if (label === "Restart Journey") {
+      button.classList.add("button-danger");
+    }
+
     button.addEventListener("click", action);
 
     actions.append(button);

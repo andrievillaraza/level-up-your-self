@@ -73,7 +73,7 @@ export const activities = {
 
   "compass-activity": {
     id: "compass-activity",
-    type: "textile-matching",
+    type: "matching",
     title: "Values in Action",
     question: "Match each value to the situation that best represents it.",
 
@@ -357,7 +357,7 @@ export const activities = {
 
   "regional-textile-activity": {
     id: "regional-textile-activity",
-    type: "matching",
+    type: "textile-matching",
     title: "Threads of Filipino Identity",
     question:
       "Match each traditional textile to a community or region associated with its weaving tradition.",

@@ -5,208 +5,180 @@
 import { getState, updateState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
 import { applyAudioSettings } from "../core/audio.js";
+import { createIcon, setButtonIcon } from "./icons.js";
 
 const dialog = document.getElementById("exhibit-dialog");
 const title = document.getElementById("exhibit-title");
 const content = document.getElementById("exhibit-content");
 
-export function openSettings({
-    onMainMenu,
-    onRestartJourney
-}) {
-    title.textContent = "Settings";
+export function openSettings({ onMainMenu, onRestartJourney }) {
+  title.textContent = "Settings";
 
-    content.replaceChildren();
+  content.replaceChildren();
 
-    const container = document.createElement("div");
-    container.className = "settings-content";
+  const container = document.createElement("div");
+  container.className = "settings-content";
 
-    const feedback = document.createElement("p");
-    feedback.className = "settings-feedback";
-    feedback.setAttribute("aria-live", "polite");
+  const feedback = document.createElement("p");
+  feedback.className = "settings-feedback";
+  feedback.setAttribute("aria-live", "polite");
 
-    const audioSection = createSection("Audio");
+  const audioSection = createSection("Audio");
 
-    appendAudioControl(
-        audioSection,
-        "Background Music",
-        "musicEnabled",
-        "musicVolume",
-        0.4,
-        feedback
-    );
+  appendAudioControl(
+    audioSection,
+    "Background Music",
+    "musicEnabled",
+    "musicVolume",
+    0.4,
+    feedback,
+  );
 
-    appendAudioControl(
-        audioSection,
-        "Sound Effects",
-        "soundEnabled",
-        "soundVolume",
-        0.7,
-        feedback
-    );
+  appendAudioControl(
+    audioSection,
+    "Sound Effects",
+    "soundEnabled",
+    "soundVolume",
+    0.7,
+    feedback,
+  );
 
-    const journeySection = createSection("Journey");
+  const journeySection = createSection("Journey");
 
-    appendButton(
-        journeySection,
-        "Return to Main Menu",
-        () => {
-            if (typeof onMainMenu === "function") {
-                onMainMenu();
-            }
-        }
-    );
-
-    appendButton(
-        journeySection,
-        "Restart Journey",
-        () => {
-            const confirmed = window.confirm(
-                "Starting a new journey will erase your current discoveries, reflections, and artifacts. Do you want to continue?"
-            );
-
-            if (
-                confirmed &&
-                typeof onRestartJourney === "function"
-            ) {
-                onRestartJourney();
-            }
-        }
-    );
-
-    const note = document.createElement("p");
-    note.className = "settings-note";
-    note.textContent =
-        "Your preferences are saved automatically.";
-
-    container.append(
-        audioSection,
-        journeySection,
-        feedback,
-        note
-    );
-
-    content.append(container);
-
-    if (!dialog.open) {
-        dialog.showModal();
+  appendButton(journeySection, "Return to Main Menu", () => {
+    if (typeof onMainMenu === "function") {
+      onMainMenu();
     }
+  });
+
+  appendButton(journeySection, "Restart Journey", () => {
+    const confirmed = window.confirm(
+      "Starting a new journey will erase your current discoveries, reflections, and artifacts. Do you want to continue?",
+    );
+
+    if (confirmed && typeof onRestartJourney === "function") {
+      onRestartJourney();
+    }
+  });
+
+  const note = document.createElement("p");
+  note.className = "settings-note";
+  note.textContent = "Your preferences are saved automatically.";
+
+  container.append(audioSection, journeySection, feedback, note);
+
+  content.append(container);
+
+  if (!dialog.open) {
+    dialog.showModal();
+  }
 }
 
 function createSection(heading) {
-    const section = document.createElement("section");
-    section.className = "settings-section";
+  const section = document.createElement("section");
+  section.className = "settings-section";
 
-    const title = document.createElement("h3");
-    title.textContent = heading;
+  const title = document.createElement("h3");
+  title.textContent = heading;
 
-    section.append(title);
+  section.append(title);
 
-    return section;
+  return section;
 }
 
 function appendAudioControl(
-    container,
-    heading,
-    enabledKey,
-    volumeKey,
-    defaultVolume,
-    feedback
+  container,
+  heading,
+  enabledKey,
+  volumeKey,
+  defaultVolume,
+  feedback,
 ) {
-    const { settings } = getState();
+  const { settings } = getState();
 
-    const control = document.createElement("div");
-    control.className = "settings-audio-control";
+  const control = document.createElement("div");
+  control.className = "settings-audio-control";
 
-    const toggleRow = document.createElement("label");
-    toggleRow.className = "settings-toggle-row";
+  const toggleRow = document.createElement("label");
+  toggleRow.className = "settings-toggle-row";
 
-    const toggleLabel = document.createElement("span");
-    toggleLabel.textContent = heading;
+  const toggleLabel = document.createElement("span");
+  toggleLabel.textContent = heading;
 
-    const toggle = document.createElement("input");
+  const toggle = document.createElement("input");
 
-    toggle.type = "checkbox";
-    toggle.className = "settings-toggle";
-    toggle.checked = settings[enabledKey] ?? true;
+  toggle.type = "checkbox";
+  toggle.className = "settings-toggle";
+  toggle.checked = settings[enabledKey] ?? true;
 
-    toggleRow.append(toggleLabel, toggle);
+  const iconName = enabledKey === "musicEnabled" ? "music" : "sound";
 
-    const volumeField = document.createElement("label");
-    volumeField.className = "settings-volume-field";
+  const icon = createIcon(iconName);
 
-    const volumeHeader = document.createElement("div");
-    volumeHeader.className = "settings-volume-header";
+  toggleRow.append(icon, toggleLabel, toggle);
 
-    const volumeLabel = document.createElement("span");
-    volumeLabel.textContent = "Volume";
+  const volumeField = document.createElement("label");
+  volumeField.className = "settings-volume-field";
 
-    const volumeValue = document.createElement("output");
+  const volumeHeader = document.createElement("div");
+  volumeHeader.className = "settings-volume-header";
 
-    const slider = document.createElement("input");
+  const volumeLabel = document.createElement("span");
+  volumeLabel.textContent = "Volume";
 
-    slider.type = "range";
-    slider.min = "0";
-    slider.max = "100";
-    slider.step = "1";
-    slider.id = volumeKey;
-    slider.className = "settings-volume-slider";
+  const volumeValue = document.createElement("output");
 
-    slider.value = Math.round(
-        (settings[volumeKey] ?? defaultVolume) * 100
-    );
+  const slider = document.createElement("input");
 
+  slider.type = "range";
+  slider.min = "0";
+  slider.max = "100";
+  slider.step = "1";
+  slider.id = volumeKey;
+  slider.className = "settings-volume-slider";
+
+  slider.value = Math.round((settings[volumeKey] ?? defaultVolume) * 100);
+
+  slider.disabled = !toggle.checked;
+
+  slider.setAttribute("aria-label", `${heading} volume`);
+
+  volumeValue.htmlFor = slider.id;
+  volumeValue.textContent = `${slider.value}%`;
+
+  volumeHeader.append(volumeLabel, volumeValue);
+  volumeField.append(volumeHeader, slider);
+
+  toggle.addEventListener("change", () => {
     slider.disabled = !toggle.checked;
 
-    slider.setAttribute(
-        "aria-label",
-        `${heading} volume`
-    );
+    updatePreference(enabledKey, toggle.checked, feedback);
+  });
 
-    volumeValue.htmlFor = slider.id;
+  slider.addEventListener("input", () => {
     volumeValue.textContent = `${slider.value}%`;
 
-    volumeHeader.append(volumeLabel, volumeValue);
-    volumeField.append(volumeHeader, slider);
+    updatePreference(volumeKey, Number(slider.value) / 100, feedback);
+  });
 
-    toggle.addEventListener("change", () => {
-        slider.disabled = !toggle.checked;
+  control.append(toggleRow, volumeField);
 
-        updatePreference(
-            enabledKey,
-            toggle.checked,
-            feedback
-        );
-    });
-
-    slider.addEventListener("input", () => {
-        volumeValue.textContent = `${slider.value}%`;
-
-        updatePreference(
-            volumeKey,
-            Number(slider.value) / 100,
-            feedback
-        );
-    });
-
-    control.append(toggleRow, volumeField);
-
-    container.append(control);
+  container.append(control);
 }
 
 function updatePreference(key, value, feedback) {
-    updateState((state) => {
-        state.settings[key] = value;
-    });
+  updateState((state) => {
+    state.settings[key] = value;
+  });
 
-    applyAudioSettings();
+  applyAudioSettings();
 
-    if (saveProgress()) {
-        feedback.textContent = "Preferences saved.";
-    } else {
-        feedback.textContent =
-            "Unable to save preferences. Changes apply to this session only.";
-    }
+  if (saveProgress()) {
+    feedback.textContent = "Preferences saved.";
+  } else {
+    feedback.textContent =
+      "Unable to save preferences. Changes apply to this session only.";
+  }
 }
 
 function appendButton(container, label, action) {
@@ -214,7 +186,18 @@ function appendButton(container, label, action) {
 
     button.type = "button";
     button.className = "settings-action-button";
-    button.textContent = label;
+
+    const isRestart = label === "Restart Journey";
+
+    if (isRestart) {
+        button.classList.add("button-danger");
+    }
+
+    setButtonIcon(
+        button,
+        isRestart ? "restart" : "back",
+        label
+    );
 
     button.addEventListener("click", action);
 

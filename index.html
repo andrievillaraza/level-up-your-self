@@ -14,39 +14,51 @@
     <script type="module" src="./js/main.js"></script>
   </head>
   <body>
-    <body>
-      <main id="app">
-        <section id="menu-screen" aria-label="main menu" hidden>
-          <div id="menu-content"></div>
-        </section>
+    <main id="app">
+      <section id="menu-screen" aria-label="main menu" hidden>
+        <div id="menu-content"></div>
+      </section>
 
-        <section id="museum" aria-label="interactive museum">
-          <div id="scene">
-            <img id="scene-background" alt="" />
-            <div id="hotspots"></div>
+      <section id="museum" aria-label="interactive museum">
+        <div id="scene">
+          <img id="scene-background" alt="" />
+          <div id="hotspots"></div>
 
-            <div id="scene-ui">
-              <div id="top-bar">
-                <h1 id="game-title">Level Up Your Self</h1>
-                <p id="room-name">Museum Lobby</p>
-                <div id="progress-tracker"></div>
-              </div>
+          <div id="scene-ui">
+            <div id="top-bar">
+              <h1 id="game-title">Level Up Your Self</h1>
+              <p id="room-name">Museum Lobby</p>
+              <div id="progress-tracker"></div>
+            </div>
 
-              <div id="bottom-bar">
-                <button id="journal-button" type="button">Journal</button>
-                <button id="map-button" type="button">Map</button>
-                <button id="settings-button" type="button">Settings</button>
-              </div>
+            <div id="bottom-bar">
+              <button id="journal-button" type="button">
+                <img class="ui-icon" src="./assets/icons/journal.png" alt="" />
+                <span>Journal</span>
+              </button>
+
+              <button id="map-button" type="button">
+                <img class="ui-icon" src="./assets/icons/map.png" alt="" />
+                <span>Map</span>
+              </button>
+
+              <button id="settings-button" type="button">
+                <img class="ui-icon" src="./assets/icons/settings.png" alt="" />
+                <span>Settings</span>
+              </button>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <dialog id="exhibit-dialog">
-          <h2 id="exhibit-title"></h2>
-          <div id="exhibit-content"></div>
-          <button id="close-dialog" type="button">Close</button>
-        </dialog>
-      </main>
-    </body>
+      <dialog id="exhibit-dialog">
+        <h2 id="exhibit-title"></h2>
+        <div id="exhibit-content"></div>
+        <button id="close-dialog" type="button">
+          <img class="ui-icon" src="./assets/icons/close.png" alt="" />
+          <span>Close</span>
+        </button>
+      </dialog>
+    </main>
   </body>
 </html>

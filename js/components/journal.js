@@ -5,358 +5,326 @@
 import { getState } from "../core/state.js";
 import { getGalleryExhibits } from "../data/exhibits.js";
 
-import {
-    isOpeningComplete,
-    isGalleryComplete
-} from "../core/progress.js";
+import { isOpeningComplete, isGalleryComplete } from "../core/progress.js";
+import { createIcon, setButtonIcon } from "./icons.js";
 
 const dialog = document.getElementById("exhibit-dialog");
 const title = document.getElementById("exhibit-title");
 const content = document.getElementById("exhibit-content");
 
 const pages = [
-    {
-        id: "opening",
-        title: "My First Discoveries"
-    },
-    {
-        id: "material",
-        title: "The Things That Represent Me"
-    },
-    {
-        id: "spiritual",
-        title: "The Values That Guide Me"
-    },
-    {
-        id: "filipino",
-        title: "My Filipino Identity"
-    },
-    {
-        id: "meaning",
-        title: "My Purpose and Direction"
-    },
-    {
-        id: "growth",
-        title: "My Personal Growth Plan"
-    },
-    {
-        id: "reflection",
-        title: "Room of Becoming"
-    }
+  {
+    id: "opening",
+    title: "My First Discoveries",
+  },
+  {
+    id: "material",
+    title: "The Things That Represent Me",
+  },
+  {
+    id: "spiritual",
+    title: "The Values That Guide Me",
+  },
+  {
+    id: "filipino",
+    title: "My Filipino Identity",
+  },
+  {
+    id: "meaning",
+    title: "My Purpose and Direction",
+  },
+  {
+    id: "growth",
+    title: "My Personal Growth Plan",
+  },
+  {
+    id: "reflection",
+    title: "Room of Becoming",
+  },
 ];
 
 export function openJournal() {
-    title.textContent = "Self-Discovery Journal";
+  title.textContent = "Self-Discovery Journal";
 
-    content.replaceChildren();
+  content.replaceChildren();
 
-    const description = document.createElement("p");
-    description.textContent =
-        "Every discovery brings you closer to understanding yourself. Revisit your thoughts and reflections throughout your journey.";
+  const description = document.createElement("p");
+  description.textContent =
+    "Every discovery brings you closer to understanding yourself. Revisit your thoughts and reflections throughout your journey.";
 
-    const list = document.createElement("div");
-    list.className = "journal-pages";
+  const list = document.createElement("div");
+  list.className = "journal-pages";
 
-    pages.forEach((page) => {
-        const button = document.createElement("button");
+  pages.forEach((page, index) => {
+    const button = document.createElement("button");
 
-        button.type = "button";
-        button.className = "journal-page-button";
-        button.textContent = page.title;
+    button.type = "button";
+    button.className = "journal-page-button";
 
-        const unlocked = isPageUnlocked(page.id);
+    const unlocked = isPageUnlocked(page.id);
 
-        if (!unlocked) {
-            button.disabled = true;
-            button.classList.add("locked");
-            button.textContent += " — Locked";
-        }
+    const icon = createIcon(unlocked ? "journal" : "locked");
 
-        button.addEventListener("click", () => {
-            showPage(page);
-        });
+    const details = document.createElement("span");
+    details.className = "journal-chapter-details";
 
-        list.append(button);
+    const chapter = document.createElement("span");
+    chapter.className = "journal-chapter-number";
+    chapter.textContent = `Chapter ${index + 1}`;
+
+    const name = document.createElement("span");
+    name.className = "journal-chapter-title";
+    name.textContent = page.title;
+
+    const status = document.createElement("span");
+    status.className = "journal-chapter-status";
+    status.textContent = unlocked ? "Unlocked" : "Locked";
+
+    details.append(chapter, name);
+
+    button.append(icon, details, status);
+
+    if (!unlocked) {
+      button.disabled = true;
+      button.classList.add("locked");
+    }
+
+    button.addEventListener("click", () => {
+      showPage(page);
     });
 
-    content.append(description, list);
+    list.append(button);
+  });
 
-    if (!dialog.open) {
-        dialog.showModal();
-    }
+  content.append(description, list);
+
+  if (!dialog.open) {
+    dialog.showModal();
+  }
 }
 
 function isPageUnlocked(pageId) {
-    if (pageId === "opening") {
-        return isOpeningComplete();
-    }
+  if (pageId === "opening") {
+    return isOpeningComplete();
+  }
 
-    if (pageId === "reflection") {
-        return getState().journeyCompleted;
-    }
+  if (pageId === "reflection") {
+    return getState().journeyCompleted;
+  }
 
-    return isGalleryComplete(pageId);
+  return isGalleryComplete(pageId);
 }
 
 function showPage(page) {
-    if (!isPageUnlocked(page.id)) return;
+  if (!isPageUnlocked(page.id)) return;
 
-    title.textContent = page.title;
+  title.textContent = page.title;
 
-    content.replaceChildren();
+  content.replaceChildren();
 
-    const container = document.createElement("div");
-    container.className = "journal-page";
+  const container = document.createElement("div");
+  container.className = "journal-page-content";
 
-    const state = getState();
+  const state = getState();
 
-    switch (page.id) {
-        case "opening":
-            renderOpeningPage(container, state);
-            break;
+  switch (page.id) {
+    case "opening":
+      renderOpeningPage(container, state);
+      break;
 
-        case "reflection":
-            renderFinalPage(container, state);
-            break;
+    case "reflection":
+      renderFinalPage(container, state);
+      break;
 
-        default:
-            renderGalleryPage(
-                container,
-                page.id,
-                state
-            );
-    }
+    default:
+      renderGalleryPage(container, page.id, state);
+  }
 
-    const backButton = document.createElement("button");
+  const backButton = document.createElement("button");
 
-    backButton.type = "button";
-    backButton.textContent = "Back to Journal";
-    backButton.addEventListener("click", openJournal);
+  backButton.type = "button";
+  setButtonIcon(backButton, "back", "Back to Journal");
+  backButton.addEventListener("click", openJournal);
 
-    content.append(container, backButton);
+  content.append(container, backButton);
 }
 
 function renderOpeningPage(container, state) {
-    appendEntry(
-        container,
-        "How I Describe Myself",
-        state.player.traits
-    );
+  appendEntry(container, "How I Describe Myself", state.player.traits);
 
-    appendEntry(
-        container,
-        "The Things That Represent Me",
-        state.player.possessions
-    );
+  appendEntry(
+    container,
+    "The Things That Represent Me",
+    state.player.possessions,
+  );
 }
 
-function renderGalleryPage(
-    container,
-    galleryId,
-    state
-) {
-    const exhibits = getGalleryExhibits(galleryId);
+function renderGalleryPage(container, galleryId, state) {
+  const exhibits = getGalleryExhibits(galleryId);
 
-    exhibits
-        .filter((exhibit) => exhibit.required)
-        .forEach((exhibit) => {
-            const section = document.createElement("section");
-            section.className = "journal-entry";
+  exhibits
+    .filter((exhibit) => exhibit.required)
+    .forEach((exhibit) => {
+      const section = document.createElement("section");
+      section.className = "journal-entry";
 
-            const heading = document.createElement("h3");
-            heading.textContent = exhibit.title;
+      const heading = document.createElement("h3");
+      heading.textContent = exhibit.title;
 
-            section.append(heading);
+      section.append(heading);
 
-            if (exhibit.id === "bayanihan") {
-                renderValuePractice(section, state);
-            }
+      if (exhibit.id === "bayanihan") {
+        renderValuePractice(section, state);
+      }
 
-            if (exhibit.id === "pathway") {
-                renderPathwayExplanation(section, state);
-            }
+      if (exhibit.id === "pathway") {
+        renderPathwayExplanation(section, state);
+      }
 
-            const question = exhibit.reflection ??
-                (
-                    exhibit.growthPlanner
-                        ? "What small action can you take this week to work toward a goal?"
-                        : "Personal Reflection"
-                );
+      const question =
+        exhibit.reflection ??
+        (exhibit.growthPlanner
+          ? "What small action can you take this week to work toward a goal?"
+          : "Personal Reflection");
 
-            appendEntry(
-                section,
-                question,
-                state.reflections[exhibit.id]
-            );
+      appendEntry(section, question, state.reflections[exhibit.id]);
 
-            container.append(section);
-        });
+      container.append(section);
+    });
 
-    if (galleryId === "growth") {
-        renderGrowthPlan(container, state);
-    }
+  if (galleryId === "growth") {
+    renderGrowthPlan(container, state);
+  }
 }
 
 function renderValuePractice(container, state) {
-    const answer = state.answers["bayanihan-practice"];
+  const answer = state.answers["bayanihan-practice"];
 
-    if (!answer) return;
+  if (!answer) return;
 
-    appendEntry(
-        container,
-        "The Filipino Value I Want to Practice",
-        capitalize(answer.value)
-    );
+  appendEntry(
+    container,
+    "The Filipino Value I Want to Practice",
+    capitalize(answer.value),
+  );
 
-    appendEntry(
-        container,
-        "Where I Can Practice It",
-        capitalize(answer.location)
-    );
+  appendEntry(
+    container,
+    "Where I Can Practice It",
+    capitalize(answer.location),
+  );
 }
 
 function renderPathwayExplanation(container, state) {
-    appendEntry(
-        container,
-        "Why These Choices Matter",
-        state.answers["pathway-explanation"]
-    );
+  appendEntry(
+    container,
+    "Why These Choices Matter",
+    state.answers["pathway-explanation"],
+  );
 }
 
 function renderGrowthPlan(container, state) {
-    const plan = state.growthPlan;
+  const plan = state.growthPlan;
 
-    const section = document.createElement("section");
-    section.className = "journal-entry";
+  const section = document.createElement("section");
+  section.className = "journal-entry";
 
-    const heading = document.createElement("h3");
-    heading.textContent = "My Small Growth Plan";
+  const heading = document.createElement("h3");
+  heading.textContent = "My Small Growth Plan";
 
-    section.append(heading);
+  section.append(heading);
 
-    appendEntry(
-        section,
-        "One Strength I Have",
-        plan.strength
-    );
+  appendEntry(section, "One Strength I Have", plan.strength);
 
-    appendEntry(
-        section,
-        "One Area I Want to Improve",
-        plan.improvement
-    );
+  appendEntry(section, "One Area I Want to Improve", plan.improvement);
 
-    appendEntry(
-        section,
-        "A Realistic Goal I Can Set",
-        plan.goal
-    );
+  appendEntry(section, "A Realistic Goal I Can Set", plan.goal);
 
-    appendEntry(
-        section,
-        "One Small Action I Can Try This Week",
-        plan.action
-    );
+  appendEntry(section, "One Small Action I Can Try This Week", plan.action);
 
-    container.append(section);
+  container.append(section);
 }
 
 function renderFinalPage(container, state) {
-    const reflection = state.finalReflection;
+  const reflection = state.finalReflection;
 
-    appendEntry(
-        container,
-        "Who I Am Beyond What I Own",
-        reflection.material
-    );
+  appendEntry(container, "Who I Am Beyond What I Own", reflection.material);
 
-    appendEntry(
-        container,
-        "My Three Most Important Values",
-        reflection.spiritual
-    );
+  appendEntry(
+    container,
+    "My Three Most Important Values",
+    reflection.spiritual,
+  );
 
-    appendEntry(
-        container,
-        "Traditions I Want to Preserve",
-        reflection.filipino.preserve
-    );
+  appendEntry(
+    container,
+    "Traditions I Want to Preserve",
+    reflection.filipino.preserve,
+  );
 
-    appendEntry(
-        container,
-        "A Tradition I Want to Help Improve",
-        reflection.filipino.improve
-    );
+  appendEntry(
+    container,
+    "A Tradition I Want to Help Improve",
+    reflection.filipino.improve,
+  );
 
-    appendEntry(
-        container,
-        "What Gives Me a Reason to Keep Going",
-        reflection.meaning
-    );
+  appendEntry(
+    container,
+    "What Gives Me a Reason to Keep Going",
+    reflection.meaning,
+  );
 
-    appendEntry(
-        container,
-        "My Strengths",
-        reflection.growth.strengths
-    );
+  appendEntry(container, "My Strengths", reflection.growth.strengths);
 
-    appendEntry(
-        container,
-        "An Area I Want to Improve",
-        reflection.growth.improvement
-    );
+  appendEntry(
+    container,
+    "An Area I Want to Improve",
+    reflection.growth.improvement,
+  );
 
-    appendEntry(
-        container,
-        "My SMART Goal",
-        reflection.growth.goal
-    );
+  appendEntry(container, "My SMART Goal", reflection.growth.goal);
 
-    appendEntry(
-        container,
-        "My Goal Deadline",
-        reflection.growth.deadline
-    );
+  appendEntry(container, "My Goal Deadline", reflection.growth.deadline);
 }
 
 function appendEntry(container, heading, answer) {
-    const entry = document.createElement("div");
-    entry.className = "journal-answer";
+  const entry = document.createElement("div");
+  entry.className = "journal-answer journal-entry";
 
-    const label = document.createElement("h4");
-    label.textContent = heading;
+  const label = document.createElement("h3");
+  label.textContent = heading;
 
-    entry.append(label);
+  entry.append(label);
 
-    if (Array.isArray(answer) && answer.length > 0) {
-        const list = document.createElement("ul");
+  if (Array.isArray(answer) && answer.length > 0) {
+    const list = document.createElement("ul");
 
-        answer.forEach((value) => {
-            const item = document.createElement("li");
-            item.textContent = value;
+    answer.forEach((value) => {
+      const item = document.createElement("li");
+      item.textContent = value;
 
-            list.append(item);
-        });
+      list.append(item);
+    });
 
-        entry.append(list);
-    } else {
-        const paragraph = document.createElement("p");
+    entry.append(list);
+  } else {
+    const paragraph = document.createElement("p");
 
-        paragraph.textContent =
-            typeof answer === "string" && answer.trim()
-                ? answer
-                : "No response recorded yet.";
+    paragraph.textContent =
+      typeof answer === "string" && answer.trim()
+        ? answer
+        : "No response recorded yet.";
 
-        entry.append(paragraph);
-    }
+    entry.append(paragraph);
+  }
 
-    container.append(entry);
+  container.append(entry);
 }
 
 function capitalize(value) {
-    if (typeof value !== "string" || !value) {
-        return "";
-    }
+  if (typeof value !== "string" || !value) {
+    return "";
+  }
 
-    return value.charAt(0).toUpperCase() + value.slice(1);
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }

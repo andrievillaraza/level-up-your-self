@@ -5,6 +5,8 @@
 import { getState, updateState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
 import { areAllGalleriesComplete } from "../core/progress.js";
+import { getActivity } from "../data/activities.js";
+import { setButtonIcon } from "./icons.js";
 
 const dialog = document.getElementById("exhibit-dialog");
 const title = document.getElementById("exhibit-title");
@@ -106,7 +108,7 @@ function renderStep() {
     const backButton = document.createElement("button");
 
     backButton.type = "button";
-    backButton.textContent = "Previous";
+    setButtonIcon(backButton, "back", "Previous");
 
     backButton.addEventListener("click", () => {
       currentStep--;
@@ -359,6 +361,12 @@ function renderFilipinoReflection(form) {
 
   appendEarlierAnswer(
     form,
+    "A tradition that matters to you",
+    state.reflections["parol"],
+  );
+
+  appendEarlierAnswer(
+    form,
     "What you learned from your community",
     state.reflections["bayanihan"],
   );
@@ -378,12 +386,6 @@ function renderFilipinoReflection(form) {
       practice.location,
     );
   }
-
-  appendEarlierAnswer(
-    form,
-    "What you learned from your community",
-    state.reflections["bayanihan"],
-  );
 
   const selectionHeading = document.createElement("h4");
   selectionHeading.textContent = "Traditions I want to preserve";
@@ -426,11 +428,16 @@ function renderMeaningReflection(form) {
     "What gives you a reason to keep going when life gets hard?",
   );
 
-  appendEarlierAnswer(
-    form,
-    "Your earlier sources of meaning",
-    state.reflections["pathway"],
-  );
+  const activity = getActivity("pathway-activity");
+  const selected = state.answers["pathway-activity"];
+
+  const selectedLabels = Array.isArray(selected)
+    ? activity.options
+        .filter((option) => selected.includes(option.id))
+        .map((option) => option.text)
+    : [];
+
+  appendEarlierAnswer(form, "Your chosen sources of meaning", selectedLabels);
 
   appendEarlierAnswer(
     form,
@@ -443,6 +450,12 @@ function renderMeaningReflection(form) {
   if (explanation) {
     appendEarlierAnswer(form, "Why your choices matter", explanation);
   }
+
+  appendEarlierAnswer(
+    form,
+    "A goal that matters to you",
+    state.reflections["star"],
+  );
 
   const input = createTextField(
     form,
@@ -527,8 +540,17 @@ function renderGrowthReflection(form) {
 
   const deadline = document.createElement("input");
 
+  const today = new Date();
+
+  const minimumDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+
   deadline.type = "date";
   deadline.required = true;
+  deadline.min = minimumDate;
   deadline.value = previous.deadline;
 
   deadlineField.append(deadlineLabel, deadline);
@@ -558,10 +580,14 @@ function renderGrowthReflection(form) {
         goal: goalValue,
         deadline: deadlineValue,
       },
-      valid: Boolean(allFilled && distinctStrengths),
+      valid: Boolean(
+        allFilled && distinctStrengths && deadlineValue >= minimumDate,
+      ),
       message: !allFilled
         ? "Please complete every field."
-        : "Please provide two different strengths.",
+        : !distinctStrengths
+          ? "Please provide two different strengths."
+          : "Please choose today or a future date for your deadline.",
     };
   };
 }
