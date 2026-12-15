@@ -73,7 +73,7 @@ export const activities = {
 
   "compass-activity": {
     id: "compass-activity",
-    type: "matching",
+    type: "textile-matching",
     title: "Values in Action",
     question: "Match each value to the situation that best represents it.",
 

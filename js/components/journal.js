@@ -1,13 +1,14 @@
 /**
- * displays journal pages and the player's saved discoveries.
+ * displays the player's discoveries, reflections, and personal growth plan.
  */
 
 import { getState } from "../core/state.js";
+import { getGalleryExhibits } from "../data/exhibits.js";
+
 import {
     isOpeningComplete,
     isGalleryComplete
 } from "../core/progress.js";
-import { getGalleryExhibits } from "../data/exhibits.js";
 
 const dialog = document.getElementById("exhibit-dialog");
 const title = document.getElementById("exhibit-title");
@@ -16,7 +17,7 @@ const content = document.getElementById("exhibit-content");
 const pages = [
     {
         id: "opening",
-        title: "First Room"
+        title: "My First Discoveries"
     },
     {
         id: "material",
@@ -49,34 +50,36 @@ export function openJournal() {
 
     content.replaceChildren();
 
-    const introduction = document.createElement("p");
+    const description = document.createElement("p");
+    description.textContent =
+        "Every discovery brings you closer to understanding yourself. Revisit your thoughts and reflections throughout your journey.";
 
-    introduction.textContent =
-        "Every discovery is a part of your story. Revisit your answers, reflections, and personal growth throughout your journey.";
+    const list = document.createElement("div");
+    list.className = "journal-pages";
 
-    const pageList = document.createElement("div");
-    pageList.className = "journal-pages";
-
-    pages.forEach((page, index) => {
-        const unlocked = isPageUnlocked(page.id);
-
+    pages.forEach((page) => {
         const button = document.createElement("button");
 
         button.type = "button";
         button.className = "journal-page-button";
-        button.disabled = !unlocked;
+        button.textContent = page.title;
 
-        button.textContent =
-            `${index + 1}. ${page.title}${unlocked ? "" : " (Locked)"}`;
+        const unlocked = isPageUnlocked(page.id);
+
+        if (!unlocked) {
+            button.disabled = true;
+            button.classList.add("locked");
+            button.textContent += " — Locked";
+        }
 
         button.addEventListener("click", () => {
             showPage(page);
         });
 
-        pageList.append(button);
+        list.append(button);
     });
 
-    content.append(introduction, pageList);
+    content.append(description, list);
 
     if (!dialog.open) {
         dialog.showModal();
@@ -84,14 +87,12 @@ export function openJournal() {
 }
 
 function isPageUnlocked(pageId) {
-    const state = getState();
-
     if (pageId === "opening") {
         return isOpeningComplete();
     }
 
     if (pageId === "reflection") {
-        return state.journeyCompleted;
+        return getState().journeyCompleted;
     }
 
     return isGalleryComplete(pageId);
@@ -104,15 +105,26 @@ function showPage(page) {
 
     content.replaceChildren();
 
-    const pageContent = document.createElement("div");
-    pageContent.className = "journal-page-content";
+    const container = document.createElement("div");
+    container.className = "journal-page";
 
-    if (page.id === "opening") {
-        renderOpeningPage(pageContent);
-    } else if (page.id === "reflection") {
-        renderFinalPage(pageContent);
-    } else {
-        renderGalleryPage(page.id, pageContent);
+    const state = getState();
+
+    switch (page.id) {
+        case "opening":
+            renderOpeningPage(container, state);
+            break;
+
+        case "reflection":
+            renderFinalPage(container, state);
+            break;
+
+        default:
+            renderGalleryPage(
+                container,
+                page.id,
+                state
+            );
     }
 
     const backButton = document.createElement("button");
@@ -121,45 +133,10 @@ function showPage(page) {
     backButton.textContent = "Back to Journal";
     backButton.addEventListener("click", openJournal);
 
-    content.append(pageContent, backButton);
+    content.append(container, backButton);
 }
 
-function appendEntry(container, heading, answer) {
-    const entry = document.createElement("section");
-    entry.className = "journal-entry";
-
-    const entryTitle = document.createElement("h3");
-    entryTitle.textContent = heading;
-
-    entry.append(entryTitle);
-
-    if (Array.isArray(answer) && answer.length > 0) {
-        const list = document.createElement("ul");
-
-        answer.forEach((value) => {
-            const item = document.createElement("li");
-            item.textContent = value;
-            list.append(item);
-        });
-
-        entry.append(list);
-    } else {
-        const paragraph = document.createElement("p");
-
-        paragraph.textContent =
-            typeof answer === "string" && answer.trim()
-                ? answer
-                : "No response recorded.";
-
-        entry.append(paragraph);
-    }
-
-    container.append(entry);
-}
-
-function renderOpeningPage(container) {
-    const state = getState();
-
+function renderOpeningPage(container, state) {
     appendEntry(
         container,
         "How I Describe Myself",
@@ -173,114 +150,213 @@ function renderOpeningPage(container) {
     );
 }
 
-function renderGalleryPage(galleryId, container) {
-    const state = getState();
+function renderGalleryPage(
+    container,
+    galleryId,
+    state
+) {
+    const exhibits = getGalleryExhibits(galleryId);
 
-    const exhibits = getGalleryExhibits(galleryId)
-        .filter((exhibit) => exhibit.required);
+    exhibits
+        .filter((exhibit) => exhibit.required)
+        .forEach((exhibit) => {
+            const section = document.createElement("section");
+            section.className = "journal-entry";
 
-    exhibits.forEach((exhibit) => {
-        if (exhibit.growthPlanner) return;
+            const heading = document.createElement("h3");
+            heading.textContent = exhibit.title;
 
-        appendEntry(
-            container,
-            exhibit.reflection || exhibit.title,
-            state.reflections[exhibit.id]
-        );
-    });
+            section.append(heading);
+
+            if (exhibit.id === "bayanihan") {
+                renderValuePractice(section, state);
+            }
+
+            if (exhibit.id === "pathway") {
+                renderPathwayExplanation(section, state);
+            }
+
+            const question = exhibit.reflection ??
+                (
+                    exhibit.growthPlanner
+                        ? "What small action can you take this week to work toward a goal?"
+                        : "Personal Reflection"
+                );
+
+            appendEntry(
+                section,
+                question,
+                state.reflections[exhibit.id]
+            );
+
+            container.append(section);
+        });
 
     if (galleryId === "growth") {
-        renderGrowthPlan(container);
+        renderGrowthPlan(container, state);
     }
 }
 
-function renderGrowthPlan(container) {
-    const { growthPlan } = getState();
+function renderValuePractice(container, state) {
+    const answer = state.answers["bayanihan-practice"];
 
-    const heading = document.createElement("h2");
-    heading.textContent = "My Small Growth Plan";
-
-    container.append(heading);
+    if (!answer) return;
 
     appendEntry(
         container,
-        "One Strength I Have",
-        growthPlan.strength
+        "The Filipino Value I Want to Practice",
+        capitalize(answer.value)
     );
 
     appendEntry(
         container,
-        "One Area I Want to Improve",
-        growthPlan.improvement
-    );
-
-    appendEntry(
-        container,
-        "A Realistic Goal I Can Set",
-        growthPlan.goal
-    );
-
-    appendEntry(
-        container,
-        "One Small Action I Can Try This Week",
-        growthPlan.action
+        "Where I Can Practice It",
+        capitalize(answer.location)
     );
 }
 
-function renderFinalPage(container) {
-    const { finalReflection } = getState();
+function renderPathwayExplanation(container, state) {
+    appendEntry(
+        container,
+        "Why These Choices Matter",
+        state.answers["pathway-explanation"]
+    );
+}
+
+function renderGrowthPlan(container, state) {
+    const plan = state.growthPlan;
+
+    const section = document.createElement("section");
+    section.className = "journal-entry";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "My Small Growth Plan";
+
+    section.append(heading);
+
+    appendEntry(
+        section,
+        "One Strength I Have",
+        plan.strength
+    );
+
+    appendEntry(
+        section,
+        "One Area I Want to Improve",
+        plan.improvement
+    );
+
+    appendEntry(
+        section,
+        "A Realistic Goal I Can Set",
+        plan.goal
+    );
+
+    appendEntry(
+        section,
+        "One Small Action I Can Try This Week",
+        plan.action
+    );
+
+    container.append(section);
+}
+
+function renderFinalPage(container, state) {
+    const reflection = state.finalReflection;
 
     appendEntry(
         container,
-        "Who I Am Beyond My Possessions",
-        finalReflection.material
+        "Who I Am Beyond What I Own",
+        reflection.material
     );
 
     appendEntry(
         container,
-        "My Core Values",
-        finalReflection.spiritual
+        "My Three Most Important Values",
+        reflection.spiritual
     );
 
     appendEntry(
         container,
         "Traditions I Want to Preserve",
-        finalReflection.filipino.preserve
+        reflection.filipino.preserve
     );
 
     appendEntry(
         container,
-        "What I Want to Improve",
-        finalReflection.filipino.improve
+        "A Tradition I Want to Help Improve",
+        reflection.filipino.improve
     );
 
     appendEntry(
         container,
-        "My Reason to Keep Going",
-        finalReflection.meaning
+        "What Gives Me a Reason to Keep Going",
+        reflection.meaning
     );
 
     appendEntry(
         container,
         "My Strengths",
-        finalReflection.growth.strengths
+        reflection.growth.strengths
     );
 
     appendEntry(
         container,
-        "My Area for Improvement",
-        finalReflection.growth.improvement
+        "An Area I Want to Improve",
+        reflection.growth.improvement
     );
 
     appendEntry(
         container,
         "My SMART Goal",
-        finalReflection.growth.goal
+        reflection.growth.goal
     );
 
     appendEntry(
         container,
-        "My Deadline",
-        finalReflection.growth.deadline
+        "My Goal Deadline",
+        reflection.growth.deadline
     );
+}
+
+function appendEntry(container, heading, answer) {
+    const entry = document.createElement("div");
+    entry.className = "journal-answer";
+
+    const label = document.createElement("h4");
+    label.textContent = heading;
+
+    entry.append(label);
+
+    if (Array.isArray(answer) && answer.length > 0) {
+        const list = document.createElement("ul");
+
+        answer.forEach((value) => {
+            const item = document.createElement("li");
+            item.textContent = value;
+
+            list.append(item);
+        });
+
+        entry.append(list);
+    } else {
+        const paragraph = document.createElement("p");
+
+        paragraph.textContent =
+            typeof answer === "string" && answer.trim()
+                ? answer
+                : "No response recorded yet.";
+
+        entry.append(paragraph);
+    }
+
+    container.append(entry);
+}
+
+function capitalize(value) {
+    if (typeof value !== "string" || !value) {
+        return "";
+    }
+
+    return value.charAt(0).toUpperCase() + value.slice(1);
 }

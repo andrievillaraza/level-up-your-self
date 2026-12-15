@@ -5,6 +5,8 @@
 import { renderActivity } from "./activity.js";
 import { renderReflection } from "./reflection.js";
 import { renderGrowthPlanner } from "./growth-planner.js";
+import { renderValuePractice } from "./value-practice.js";
+import { renderPathwayExplanation } from "./pathway-explanation.js";
 import { getState, updateState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
 import { returnToLobby } from "../core/navigation.js";
@@ -150,7 +152,17 @@ function showActivityButton(exhibit) {
 
                 saveProgress();
 
-                if (exhibit.growthPlanner) {
+                if (
+                    exhibit.gallery === "filipino" &&
+                    exhibit.id === "bayanihan"
+                ) {
+                    showValuePractice(exhibit);
+                } else if (
+                    exhibit.gallery === "meaning" &&
+                    exhibit.id === "pathway"
+                ) {
+                    showPathwayExplanation(exhibit);
+                } else if (exhibit.growthPlanner) {
                     showGrowthPlanner(exhibit);
                 } else {
                     showReflection(exhibit);
@@ -162,6 +174,30 @@ function showActivityButton(exhibit) {
     content.append(button);
 }
 
+function showValuePractice(exhibit) {
+    renderValuePractice(content, (answer) => {
+        updateState((state) => {
+            state.answers["bayanihan-practice"] = answer;
+        });
+
+        saveProgress();
+
+        showReflection(exhibit);
+    });
+}
+
+function showPathwayExplanation(exhibit) {
+    renderPathwayExplanation(content, (answer) => {
+        updateState((state) => {
+            state.answers["pathway-explanation"] = answer;
+        });
+
+        saveProgress();
+
+        showReflection(exhibit);
+    });
+}
+
 function showReflection(exhibit) {
     renderReflection(exhibit, content, () => {
         finishExhibit(exhibit);
@@ -170,7 +206,11 @@ function showReflection(exhibit) {
 
 function showGrowthPlanner(exhibit) {
     renderGrowthPlanner(content, () => {
-        finishExhibit(exhibit);
+        showReflection({
+            ...exhibit,
+            reflection: exhibit.reflection ??
+                "What small action can you take this week to work toward a goal?"
+        });
     });
 }
 
@@ -199,7 +239,7 @@ function showExhibitCompletion(exhibit) {
     const message = document.createElement("p");
 
     message.textContent = exhibit.growthPlanner
-        ? "Your answer and personal growth plan have been saved."
+        ? "Your answer, personal growth plan, and reflection have been saved."
         : "Your answer and reflection have been saved.";
 
     const button = document.createElement("button");

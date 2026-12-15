@@ -35,8 +35,6 @@ music.preload = "none";
 
 let currentTrack = null;
 let audioUnlocked = false;
-let transitionId = 0;
-let fadeTimer = null;
 
 const activeEffects = new Set();
 
@@ -44,8 +42,8 @@ function getAudioSettings() {
     const { settings } = getState();
 
     return {
-        musicEnabled: settings.musicEnabled,
-        soundEnabled: settings.soundEnabled,
+        musicEnabled: settings.musicEnabled ?? true,
+        soundEnabled: settings.soundEnabled ?? true,
         musicVolume: settings.musicVolume ?? 0.4,
         soundVolume: settings.soundVolume ?? 0.7
     };
@@ -63,83 +61,32 @@ export function playMusic(roomId) {
     const track = `./assets/audio/music/${filename}`;
     const settings = getAudioSettings();
 
-    if (currentTrack === track && !music.paused) {
+    if (currentTrack !== track) {
+        music.pause();
+        music.src = track;
+        currentTrack = track;
+    }
+
+    music.volume = settings.musicVolume;
+
+    if (!audioUnlocked || !settings.musicEnabled) {
+        music.pause();
         return;
     }
 
-    const id = ++transitionId;
-
-    fadeVolume(0, 300, () => {
-        if (id !== transitionId) return;
-
-        music.pause();
-
-        if (currentTrack !== track) {
-            music.src = track;
-            currentTrack = track;
-        }
-
-        if (!settings.musicEnabled || !audioUnlocked) {
-            return;
-        }
-
-        music.volume = 0;
-
-        music.play()
-            .then(() => {
-                if (id !== transitionId) return;
-
-                fadeVolume(
-                    getAudioSettings().musicVolume,
-                    500
-                );
-            })
-            .catch(() => {
-                console.warn(
-                    "Background music unavailable:",
-                    filename
-                );
-            });
-    });
-}
-
-function fadeVolume(target, duration, onComplete) {
-    clearInterval(fadeTimer);
-
-    const start = music.volume;
-    const difference = target - start;
-    const steps = 20;
-
-    let step = 0;
-
-    fadeTimer = setInterval(() => {
-        step++;
-
-        music.volume = Math.min(
-            1,
-            Math.max(
-                0,
-                start + difference * (step / steps)
-            )
-        );
-
-        if (step >= steps) {
-            clearInterval(fadeTimer);
-            fadeTimer = null;
-
-            if (typeof onComplete === "function") {
-                onComplete();
-            }
-        }
-    }, duration / steps);
+    if (music.paused) {
+        music.play().catch(() => {
+            console.warn(
+                "Background music unavailable:",
+                filename
+            );
+        });
+    }
 }
 
 export function stopMusic() {
-    transitionId++;
-
-    fadeVolume(0, 300, () => {
-        music.pause();
-    });
+    music.pause();
+    music.currentTime = 0;
 }
 
 export function playSound(effectId) {
@@ -184,14 +131,15 @@ export function playSound(effectId) {
 export function applyAudioSettings() {
     const settings = getAudioSettings();
 
-    transitionId++;
-    clearInterval(fadeTimer);
-
     music.volume = settings.musicVolume;
 
     if (!settings.musicEnabled) {
         music.pause();
-    } else if (audioUnlocked && currentTrack) {
+    } else if (
+        audioUnlocked &&
+        currentTrack &&
+        music.paused
+    ) {
         music.play().catch(() => {
             console.warn("Unable to resume music.");
         });
