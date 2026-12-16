@@ -4,6 +4,7 @@
 
 import { getState, updateState, resetState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
+import { openGuide } from "./guide.js";
 
 export function renderMainMenu(container, onStart, onContinue) {
   container.replaceChildren();
@@ -76,6 +77,7 @@ export function renderMainMenu(container, onStart, onContinue) {
     });
   }
 
+  createButton("How to Play", openGuide);
   createButton("About Project", showAboutProject);
 
   menu.append(logo, title, subtitle, actions);
@@ -110,6 +112,7 @@ function startNewJourney(onStart) {
   }
 
   onStart();
+  openGuide();
 }
 
 function showAboutProject() {

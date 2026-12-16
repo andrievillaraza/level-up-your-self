@@ -52,13 +52,14 @@ export function renderActivity(activityId, container, onComplete) {
       renderTextileMatching(activity, container, onComplete);
       break;
 
-    default:
+    default:{
       const message = document.createElement("p");
       message.textContent = "This activity is not available yet.";
 
       container.append(message);
 
       return false;
+    }
   }
 
   return true;

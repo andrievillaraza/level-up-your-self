@@ -6,6 +6,7 @@ import { getState, updateState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
 import { applyAudioSettings } from "../core/audio.js";
 import { createIcon, setButtonIcon } from "./icons.js";
+import { openGuide } from "./guide.js";
 
 const dialog = document.getElementById("exhibit-dialog");
 const title = document.getElementById("exhibit-title");
@@ -43,6 +44,10 @@ export function openSettings({ onMainMenu, onRestartJourney }) {
     feedback,
   );
 
+  const helpSection = createSection("Help");
+
+  appendButton(helpSection, "How to Play", openGuide);
+
   const journeySection = createSection("Journey");
 
   appendButton(journeySection, "Return to Main Menu", () => {
@@ -65,7 +70,7 @@ export function openSettings({ onMainMenu, onRestartJourney }) {
   note.className = "settings-note";
   note.textContent = "Your preferences are saved automatically.";
 
-  container.append(audioSection, journeySection, feedback, note);
+  container.append(audioSection, helpSection, journeySection, feedback, note);
 
   content.append(container);
 
@@ -182,24 +187,28 @@ function updatePreference(key, value, feedback) {
 }
 
 function appendButton(container, label, action) {
-    const button = document.createElement("button");
+  const button = document.createElement("button");
 
-    button.type = "button";
-    button.className = "settings-action-button";
+  button.type = "button";
+  button.className = "settings-action-button";
 
-    const isRestart = label === "Restart Journey";
+  const isRestart = label === "Restart Journey";
 
-    if (isRestart) {
-        button.classList.add("button-danger");
-    }
+  if (isRestart) {
+    button.classList.add("button-danger");
+  }
 
-    setButtonIcon(
-        button,
-        isRestart ? "restart" : "back",
-        label
-    );
+  let iconName = "back";
 
-    button.addEventListener("click", action);
+  if (isRestart) {
+    iconName = "restart";
+  } else if (label === "How to Play") {
+    iconName = "journal";
+  }
 
-    container.append(button);
+  setButtonIcon(button, iconName, label);
+
+  button.addEventListener("click", action);
+
+  container.append(button);
 }
