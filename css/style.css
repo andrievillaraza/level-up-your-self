@@ -2945,6 +2945,17 @@ progress::-moz-progress-bar {
   text-align: center;
 }
 
+#exhibit-content .textile-drop-zone .textile-assigned-image {
+  display: block;
+  width: 80px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: auto;
+  pointer-events: none;
+}
+
 #exhibit-content .textile-drop-zone.filled {
   background: #59462c;
   color: var(--color-primary-light);

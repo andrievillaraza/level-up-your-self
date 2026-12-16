@@ -140,7 +140,19 @@ export function renderTextileMatching(activity, container, onComplete) {
       ? (assignedItem.text ?? assignedItem.label ?? assignedItem.id)
       : "Place textile here";
 
-    button.append(label, answer);
+    button.append(label);
+
+    if (assignedItem?.image) {
+      const image = document.createElement("img");
+      image.className = "textile-assigned-image";
+      image.src = assignedItem.image;
+      image.alt = "";
+      image.draggable = false;
+      image.addEventListener("error", () => image.remove(), { once: true });
+      button.append(image);
+    }
+
+    button.append(answer);
 
     if (assignedItem) {
       button.classList.add("filled");
