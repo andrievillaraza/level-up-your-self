@@ -13,6 +13,19 @@ const content = document.getElementById("exhibit-content");
 export function openOpeningObject(objectId) {
   content.replaceChildren();
 
+  if (["mirror", "wardrobe", "journal"].includes(objectId)) {
+    const illustration = document.createElement("div");
+    illustration.className = "exhibit-illustration";
+    const image = document.createElement("img");
+    image.className = "exhibit-image";
+    image.alt = objectId;
+    image.draggable = false;
+    image.addEventListener("error", () => illustration.remove(), { once: true });
+    image.src = `./assets/objects/opening/${objectId}.png`;
+    illustration.append(image);
+    content.append(illustration);
+  }
+
   switch (objectId) {
     case "mirror":
       renderMirror();

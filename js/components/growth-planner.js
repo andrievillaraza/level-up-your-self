@@ -15,7 +15,7 @@ export function renderGrowthPlanner(container, onComplete) {
 
   const instructions = document.createElement("p");
   instructions.textContent =
-    "Reflect on yourself and create a realistic plan for personal improvement.";
+    "Complete your plan. Choose a chip or type your own answer.";
 
   const form = document.createElement("form");
   form.className = "growth-plan-form";
@@ -23,22 +23,26 @@ export function renderGrowthPlanner(container, onComplete) {
   const fields = [
     {
       id: "strength",
-      label: "What is one of your personal strengths?",
+      label: "One strength I have is...",
+      suggestions: ["Patient", "Creative", "Hardworking", "Curious", "Good listener", "Organized"],
       placeholder: "Describe a strength you are proud of.",
     },
     {
       id: "improvement",
-      label: "What would you like to improve?",
+      label: "One area I want to improve is...",
+      suggestions: ["Managing my time", "Staying focused", "Asking for help", "Speaking in class", "Being more patient"],
       placeholder: "Identify an area for personal improvement.",
     },
     {
       id: "goal",
-      label: "What personal goal would you like to achieve?",
+      label: "A realistic goal I can set is...",
+      suggestions: ["Review my notes three times this week", "Ask one question in class this week", "Finish one task before using my phone each day"],
       placeholder: "Describe a realistic and achievable goal.",
     },
     {
       id: "action",
-      label: "What small action can you take this week?",
+      label: "One small action I can try this week is...",
+      suggestions: ["Write a to-do list tonight", "Set a 20-minute study timer", "Ask a teacher or classmate about one difficult topic"],
       placeholder: "Describe your first step toward your goal.",
     },
   ];
@@ -60,7 +64,24 @@ export function renderGrowthPlanner(container, onComplete) {
     input.maxLength = 500;
     input.required = true;
 
-    group.append(label, input);
+    const suggestions = document.createElement("div");
+    suggestions.className = "growth-suggestions";
+    suggestions.style.display = "flex";
+    suggestions.style.flexWrap = "wrap";
+    suggestions.style.gap = "8px";
+
+    for (const suggestion of field.suggestions) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.textContent = suggestion;
+      chip.addEventListener("click", () => {
+        input.value = suggestion;
+        input.focus();
+      });
+      suggestions.append(chip);
+    }
+
+    group.append(label, suggestions, input);
     form.append(group);
   });
 

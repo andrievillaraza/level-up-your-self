@@ -2,6 +2,7 @@
  * displays exhibits, manages activities, and handles gallery completion.
  */
 
+import { getActivity } from "../data/activities.js";
 import { renderActivity } from "./activity.js";
 import { renderReflection } from "./reflection.js";
 import { renderGrowthPlanner } from "./growth-planner.js";
@@ -66,6 +67,13 @@ export function openExhibit(exhibit) {
   description.textContent = exhibit.description;
 
   content.append(description);
+
+  if (exhibit.community) {
+    const community = document.createElement("p");
+    community.className = "exhibit-concept";
+    community.textContent = exhibit.community;
+    content.append(community);
+  }
 
   if (exhibit.concept) {
     const concept = document.createElement("p");
@@ -201,19 +209,59 @@ function showActivityButton(exhibit) {
       saveActivityAnswer(exhibit.activityId, answer, () => {
         title.textContent = exhibit.title;
 
-        if (exhibit.gallery === "filipino" && exhibit.id === "bayanihan") {
-          showValuePractice(exhibit);
-        } else if (exhibit.gallery === "meaning" && exhibit.id === "pathway") {
-          showPathwayExplanation(exhibit);
-        } else if (exhibit.growthPlanner) {
-          showGrowthPlanner(exhibit);
-        } else {
-          showReflection(exhibit);
-        }
+        showResearchFeedback(exhibit, () => {
+          if (exhibit.gallery === "filipino" && exhibit.id === "bayanihan") {
+            showValuePractice(exhibit);
+          } else if (exhibit.gallery === "meaning" && exhibit.id === "pathway") {
+            showPathwayExplanation(exhibit);
+          } else if (exhibit.growthPlanner) {
+            showGrowthPlanner(exhibit);
+          } else {
+            showReflection(exhibit);
+          }
+        });
       });
     });
   });
 
+  content.append(button);
+}
+
+function showResearchFeedback(exhibit, onContinue) {
+  const activity = getActivity(exhibit.activityId);
+  if (!activity?.feedback && !activity?.details?.length) {
+    onContinue();
+    return;
+  }
+
+  content.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = "What You Discovered";
+  content.append(heading);
+
+  if (activity.feedback) {
+    const message = document.createElement("p");
+    message.textContent = activity.feedback;
+    content.append(message);
+  }
+
+  if (activity.details?.length) {
+    const list = document.createElement("ul");
+    for (const detail of activity.details) {
+      const item = document.createElement("li");
+      item.textContent = detail;
+      list.append(item);
+    }
+    content.append(list);
+  }
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Continue";
+  button.addEventListener("click", () => {
+    playSound("click");
+    onContinue();
+  });
   content.append(button);
 }
 

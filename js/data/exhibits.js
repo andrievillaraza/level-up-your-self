@@ -1,5 +1,6 @@
 /**
- * stores the descriptions, lessons, and reflection questions of exhibits.
+ * stores the descriptions, lessons, illustrations, and reflection
+ * questions of exhibits based on the finalized research content.
  */
 
 export const exhibits = {
@@ -8,11 +9,18 @@ export const exhibits = {
     gallery: "material",
     title: "Family Photo Frame",
     image: "./assets/objects/material/family-photo.png",
-    description: "Represents family relationships and shared memories.",
+
+    description:
+      "A family photo holds more than faces. It keeps the people, places, and moments that helped shape us. Family may mean parents and relatives, or it may mean the guardians and friends who cared for us.",
+
     concept:
-      "Our Material Self includes our body, clothing, family, home, and belongings.",
+      "Our Material Self includes our body, clothing, family, home, and belongings. Family is part of it because we feel connected to the people we love, and what happens to them affects us too (James, 1890).",
+
     activityId: "family-photo-activity",
-    reflection: "What object reminds you of an important person or experience?",
+
+    reflection:
+      "What object reminds you of an important person or experience?",
+
     required: true,
   },
 
@@ -21,10 +29,18 @@ export const exhibits = {
     gallery: "material",
     title: "Backpack",
     image: "./assets/objects/material/backpack.png",
-    description: "Represents everyday student life and the things we carry.",
-    concept: "Objects can show our preferences and carry memories.",
+
+    description:
+      "A student's backpack carries daily life: notebooks, baon, a charger, maybe a keychain from a friend. What we choose to carry can say something about our routines, preferences, and relationships.",
+
+    concept:
+      "Objects can show our preferences and carry our memories. Possessions can become part of our extended self because they help us express who we are and remember people, places, and experiences (Belk, 1988).",
+
     activityId: "backpack-activity",
-    reflection: "What personal belongings are important to you, and why?",
+
+    reflection:
+      "What personal belongings are important to you, and why?",
+
     required: true,
   },
 
@@ -33,13 +49,18 @@ export const exhibits = {
     gallery: "material",
     title: "Keepsake Box",
     image: "./assets/objects/material/keepsake-box.png",
+
     description:
-      "Represents meaningful objects connected to memories and experiences.",
+      "Inside the box are small things: a ticket, a letter, an old toy. They may not cost much, but each one can bring back a moment that someone wants to remember.",
+
     concept:
-      "Possessions can hold memories, but they do not determine our worth.",
+      "Possessions can hold memories and reflect who we are (Belk, 1988), but they do not determine a person's worth.",
+
     activityId: "keepsake-box-activity",
+
     reflection:
       "Do the things you own completely define who you are? Why or why not?",
+
     required: true,
   },
 
@@ -47,7 +68,11 @@ export const exhibits = {
     id: "mirror",
     gallery: "material",
     title: "Mirror",
-    description: "Represents self-image and how we see ourselves.",
+    image: "./assets/objects/opening/mirror.png",
+
+    description:
+      "The mirror shows your reflection, but your self-image is also about how you see and describe yourself.",
+
     required: false,
   },
 
@@ -55,66 +80,12 @@ export const exhibits = {
     id: "wardrobe",
     gallery: "material",
     title: "Wardrobe",
+    image: "./assets/objects/opening/wardrobe.png",
+
     description:
-      "Represents clothing choices, preferences, and self-expression.",
+      "Clothes can show our preferences, culture, and mood. They are one way to express ourselves, but they do not tell the whole story.",
+
     required: false,
-  },
-
-  compass: {
-    id: "compass",
-    gallery: "spiritual",
-    title: "The Compass of Values",
-    image: "./assets/objects/spiritual/compass.png",
-
-    description:
-      "A compass provides direction when we are unsure where to go. In the same way, our personal values guide us when making decisions.",
-
-    concept:
-      "The Spiritual Self involves the beliefs, principles, and values that give direction to our lives and influence how we treat others.",
-
-    activityId: "compass-activity",
-
-    reflection:
-      "Which personal value guides your decisions the most, and how do you practice it in your everyday life?",
-
-    required: true,
-  },
-
-  notebook: {
-    id: "notebook",
-    gallery: "growth",
-    title: "The Notebook of Growth",
-
-    description:
-      "A notebook represents our ability to reflect on our experiences, recognize our strengths, and identify opportunities for improvement.",
-
-    concept:
-      "Personal development begins with self-awareness. Understanding our strengths and limitations helps us make intentional decisions toward becoming better versions of ourselves.",
-
-    activityId: "notebook-activity",
-
-    reflection:
-      "What is one personal strength you are proud of, and what is one area you would like to improve?",
-
-    required: true,
-  },
-
-  "goal-board": {
-    id: "goal-board",
-    gallery: "growth",
-    title: "The Goal Board",
-
-    description:
-      "A goal board represents the future we want to work toward and the small steps we can take to achieve it.",
-
-    concept:
-      "Personal development requires self-awareness, realistic goal-setting, and consistent action. Meaningful improvement happens through achievable steps rather than immediate transformation.",
-
-    activityId: "goal-board-activity",
-
-    growthPlanner: true,
-
-    required: true,
   },
 
   lantern: {
@@ -124,15 +95,35 @@ export const exhibits = {
     image: "./assets/objects/spiritual/lantern.png",
 
     description:
-      "A lantern provides light in moments of uncertainty. It symbolizes the beliefs and personal values that guide us when facing difficult decisions.",
+      "A lantern does not remove all the darkness, but it gives enough light for the next step. Our values can work in the same way. They give us hope and guidance when we are unsure what to do.",
 
     concept:
-      "The Spiritual Self is reflected in our beliefs, values, sense of meaning, and ethical choices. These principles influence how we respond to situations and treat other people.",
+      "Values are beliefs about what is important to us, and they guide what we do (Schwartz, 2012). They can include kindness, honesty, respect, faith, compassion, or responsibility.",
 
     activityId: "lantern-activity",
 
     reflection:
-      "Why did you choose that response, and how does it reflect the values you want to practice in your daily life?",
+      "What values are most important to you?",
+
+    required: true,
+  },
+
+  compass: {
+    id: "compass",
+    gallery: "spiritual",
+    title: "The Compass of Values",
+    image: "./assets/objects/spiritual/compass.png",
+
+    description:
+      "A compass does not choose the destination. It shows direction so that the traveler can decide. In the same way, our beliefs and principles can help us choose a path that feels right to us.",
+
+    concept:
+      "People understand spirituality in different ways. For some it is connected to religion, and for others it comes from values, reflection, or connection with others (Puchalski et al., 2014). Reflecting on what matters helps us decide thoughtfully.",
+
+    activityId: "compass-activity",
+
+    reflection:
+      "How do your beliefs or principles influence your decisions?",
 
     required: true,
   },
@@ -144,36 +135,41 @@ export const exhibits = {
     image: "./assets/objects/spiritual/heart.png",
 
     description:
-      "A heart symbolizes compassion, acceptance, and our ability to connect with people despite differences in beliefs.",
+      "The heart stands for compassion, care, and kindness. It reminds us that caring for people does not require us to agree with them about everything.",
 
     concept:
-      "Spiritual development involves understanding our own beliefs while respecting the beliefs, values, and perspectives of others.",
+      "Respect for different beliefs is part of our values. In Filipino psychology, kapwa means shared identity: the self and others are connected, so we treat the other person as a fellow human being (Pe-Pua & Protacio-Marcelino, 2000).",
 
     activityId: "heart-activity",
 
     reflection:
-      "How can you show respect toward people whose beliefs and values differ from your own?",
+      "How can you show kindness or respect when someone has different beliefs from yours?",
 
     required: true,
   },
 
-  "growing-plant": {
-    id: "growing-plant",
-    gallery: "growth",
-    title: "The Growing Plant",
+  "growing-tree": {
+    id: "growing-tree",
+    gallery: "spiritual",
+    title: "The Tree of Beliefs",
+    image: "./assets/objects/spiritual/growing-tree.png",
 
     description:
-      "A growing plant symbolizes gradual improvement. Like a plant that needs time and care, personal growth requires patience, effort, and consistency.",
+      "A tree grows slowly, and its roots are hidden. Our values also develop over time through family, community, learning, and experience.",
 
-    concept:
-      "A growth mindset recognizes that abilities can develop through learning, practice, constructive feedback, and perseverance.",
+    required: false,
+  },
 
-    activityId: "growing-plant-activity",
+  "balance-scale": {
+    id: "balance-scale",
+    gallery: "spiritual",
+    title: "The Scale of Principles",
+    image: "./assets/objects/spiritual/balance-scale.png",
 
-    reflection:
-      "Think of a challenge you have experienced. What did it teach you, and how can you use that lesson to improve yourself?",
+    description:
+      "A scale compares two sides before it settles. When a choice is difficult, we can pause, consider everyone affected, and think about what is fair.",
 
-    required: true,
+    required: false,
   },
 
   parol: {
@@ -182,15 +178,18 @@ export const exhibits = {
     title: "The Lantern of Traditions",
 
     description:
-      "The parol is a traditional Filipino Christmas lantern that symbolizes hope, celebration, and shared cultural experiences.",
+      "The parol is a Christmas lantern, often shaped like a star, that is familiar in many Filipino communities. The star is commonly linked to the Star of Bethlehem.",
+
+    community:
+      "Christmas tradition in many Filipino communities. Featured local example: the giant lanterns of the City of San Fernando, Pampanga (VERA Files, n.d.).",
 
     concept:
-      "Cultural traditions contribute to our identity through shared experiences, practices, and beliefs. These traditions may differ across Filipino families and communities.",
+      "Traditions, languages, food, and celebrations shape our identity, and they differ across regions and communities. In the 2020 census, no single ethnic group made up the majority of the population (Philippine Statistics Authority, 2023).",
 
     activityId: "parol-activity",
 
     reflection:
-      "What tradition in your family or community is meaningful to you, and why?",
+      "What Filipino tradition, language, food, or celebration is meaningful to you?",
 
     required: true,
   },
@@ -201,15 +200,18 @@ export const exhibits = {
     title: "The Spirit of Bayanihan",
 
     description:
-      "Bayanihan represents cooperation and mutual support among members of a community.",
+      "Neighbors lift a house together and carry it to a new place. This is one well-known picture of bayanihan. Today, the same spirit can appear when people help after a storm, share food, or work on a community project.",
+
+    community:
+      "Cooperation is practiced in many communities and may have local names. In Ilocos, a system of shared community work is called tagnawa (Esguerra, 2019).",
 
     concept:
-      "Filipino values such as bayanihan, paggalang, malasakit, and katapatan influence how people build relationships and contribute to their communities.",
+      "Community values are part of Filipino identity. Bayanihan is described as a custom of group work and mutual help (Ang, 1979). It connects with kapwa, or the shared identity of the self and others (Pe-Pua & Protacio-Marcelino, 2000).",
 
     activityId: "bayanihan-activity",
 
     reflection:
-      "Choose one Filipino value and explain how you can practice it at home, at school, or in your community.",
+      "What have you learned from your family or community about being Filipino?",
 
     required: true,
   },
@@ -220,15 +222,18 @@ export const exhibits = {
     title: "Threads of Heritage",
 
     description:
-      "Traditional Filipino textiles reflect the craftsmanship, creativity, and cultural heritage of different communities across the Philippines.",
+      "Woven cloth carries the skill and stories of the people who make it. Each textile here comes from a specific community, so its name, material, and patterns should be credited to that community.",
 
     concept:
-      "Filipino identity is shaped by diverse cultural communities, languages, traditions, and regional histories.",
+      "Filipino communities are diverse. Learning about different regions helps us appreciate many ways of being Filipino.",
 
     activityId: "regional-textile-activity",
 
     reflection:
-      "Why is it important to recognize and preserve the different cultural traditions found throughout the Philippines?",
+      "How can you show respect for Filipino cultures that are different from your own?",
+
+    optionalReflection:
+      "Why is it important to recognize the diversity of people and communities in the Philippines?",
 
     required: true,
   },
@@ -239,7 +244,7 @@ export const exhibits = {
     title: "The Bahay Kubo",
 
     description:
-      "The bahay kubo is a traditional Filipino dwelling that demonstrates resourcefulness and adaptation to the local environment.",
+      "The bahay kubo is a traditional house often made with light materials such as bamboo and nipa. Houses in the Philippines differ by place, climate, and period, so this is only one example.",
 
     required: false,
   },
@@ -250,7 +255,7 @@ export const exhibits = {
     title: "The Filipino Jeepney",
 
     description:
-      "The jeepney reflects Filipino creativity and resourcefulness. Its colorful designs and role in everyday transportation make it a recognizable part of Philippine culture.",
+      "The jeepney is a recognizable public vehicle, known for bright colors and hand-painted art. Its look and routes differ from place to place.",
 
     required: false,
   },
@@ -261,15 +266,15 @@ export const exhibits = {
     title: "The Pathway of Purpose",
 
     description:
-      "A pathway represents the different directions we can take in life. Each person discovers purpose through their own experiences, relationships, and aspirations.",
+      "The path divides into many directions, and no single road is right for everyone. Each choice can teach us something about what matters to us.",
 
     concept:
-      "Purpose provides direction and motivation. It can develop through meaningful relationships, personal goals, learning, creativity, and contributions to others.",
+      "People find meaning in different parts of life, such as relationships, learning, helping others, creativity, faith, or goals. There is no single purpose that everyone must follow.",
 
     activityId: "pathway-activity",
 
     reflection:
-      "Why are your selected sources of purpose meaningful to you? Explain your answer in one or two sentences.",
+      "What people, activities, or experiences make your life feel meaningful?",
 
     required: true,
   },
@@ -280,15 +285,15 @@ export const exhibits = {
     title: "The Guiding Star",
 
     description:
-      "A star symbolizes guidance and direction. It reminds us that understanding our experiences and recognizing our significance can contribute to a meaningful life.",
+      "Travelers once looked at the stars to find their direction. Our hopes and dreams can guide us in a similar way, even when we have not reached them yet.",
 
     concept:
-      "Meaning in life can be understood through three dimensions: coherence, purpose, and significance. These involve making sense of life, having direction, and feeling that one's existence matters.",
+      "Meaning in life is often described through three connected ideas: coherence, purpose, and significance (Martela & Steger, 2016).",
 
     activityId: "star-activity",
 
     reflection:
-      "Which dimension of meaning would you like to strengthen in your life, and why?",
+      "What is one goal that matters to you right now?",
 
     required: true,
   },
@@ -299,15 +304,15 @@ export const exhibits = {
     title: "The Bridge of Courage",
 
     description:
-      "A bridge represents the challenges and transitions we encounter throughout life. Crossing it symbolizes the courage to move forward despite uncertainty.",
+      "A bridge connects where we are with where we are going. Moving to a new school, meeting new people, or starting a new dream can feel like crossing one.",
 
     concept:
-      "Love, courage, supportive relationships, and perseverance can help us navigate difficult experiences. Our understanding of life's meaning may change as we grow.",
+      "A person's sense of meaning may change over time. Researchers have found differences between age groups in how much meaning people feel and how much they search for it (Steger et al., 2009).",
 
     activityId: "bridge-activity",
 
     reflection:
-      "Describe a challenge you have faced. How did courage, love, or support from others help you move forward, or how might they help you in the future?",
+      "Can a person's purpose change as they grow older? Why do you think so?",
 
     required: true,
   },
@@ -318,7 +323,7 @@ export const exhibits = {
     title: "The Door of Possibilities",
 
     description:
-      "An open door represents new opportunities and the freedom to explore different directions in life. Discovering purpose is a continuous process rather than a single destination.",
+      "An open door can mean a new opportunity or a fresh start. We do not always know what is on the other side, but we can choose to take a look.",
 
     required: false,
   },
@@ -329,31 +334,70 @@ export const exhibits = {
     title: "The Mountain of Perseverance",
 
     description:
-      "A mountain symbolizes challenges, courage, and perseverance. Every small step can contribute to personal growth, even when the destination feels distant.",
+      "A mountain is climbed one step at a time. Some goals need effort, rest, and help from others.",
 
     required: false,
   },
 
-  "growing-tree": {
-    id: "growing-tree",
-    gallery: "spiritual",
-    title: "The Tree of Beliefs",
+  notebook: {
+    id: "notebook",
+    gallery: "growth",
+    title: "The Notebook of Growth",
+    image: "./assets/objects/opening/journal.png",
 
     description:
-      "A growing tree represents how our beliefs and values develop through experiences, relationships, and reflection. Its roots symbolize the principles that keep us grounded.",
+      "A journal keeps our thoughts in one place. When we look back, we can notice what we do well, what we find difficult, and how far we have come.",
 
-    required: false,
+    concept:
+      "Self-awareness starts with recognizing what we do well and what we want to improve. An area to improve is not a permanent label, because abilities can be developed (Yeager & Dweck, 2012).",
+
+    activityId: "notebook-activity",
+
+    reflection:
+      "What is one strength that helps you in your daily life?",
+
+    required: true,
   },
 
-  "balance-scale": {
-    id: "balance-scale",
-    gallery: "spiritual",
-    title: "The Scale of Principles",
+  "growing-plant": {
+    id: "growing-plant",
+    gallery: "growth",
+    title: "The Growing Plant",
+    image: "./assets/objects/growth/growing-plant.png",
 
     description:
-      "A balance scale symbolizes ethical decision-making. It reminds us to consider our principles, responsibilities, and the possible consequences of our actions.",
+      "A plant does not grow in one day. It needs water, light, and time. People also need time and care, and everyone grows at a different pace.",
 
-    required: false,
+    concept:
+      "Growth does not happen at the same speed for everyone. Students who believe that abilities can be developed tend to be more resilient when they face challenges (Yeager & Dweck, 2012).",
+
+    activityId: "growing-plant-activity",
+
+    reflection:
+      "What can you learn from a mistake or challenge?",
+
+    required: true,
+  },
+
+  "goal-board": {
+    id: "goal-board",
+    gallery: "growth",
+    title: "The Goal Board",
+
+    description:
+      "A goal board turns a wish into a plan. Writing down a small and clear goal makes it easier to know what to do next.",
+
+    concept:
+      "A manageable action works better than a very broad goal. Specific goals give our effort a clear direction (Locke & Latham, 2002).",
+
+    activityId: "goal-board-activity",
+
+    growthPlanner: true,
+
+    reflection:
+      "What small action can you take this week to work toward a goal?",
+
+    required: true,
   },
 
   bookshelf: {
@@ -362,7 +406,7 @@ export const exhibits = {
     title: "The Bookshelf of Learning",
 
     description:
-      "A bookshelf represents continuous learning. Every new experience, lesson, and piece of knowledge can contribute to our personal development.",
+      "Each book is a chance to learn something new. Learning also happens through people, practice, and experience.",
 
     required: false,
   },
@@ -373,7 +417,7 @@ export const exhibits = {
     title: "The Wall of Achievements",
 
     description:
-      "An achievement wall reminds us to recognize our progress, appreciate small accomplishments, and use past experiences as motivation for future growth.",
+      "This wall celebrates effort and progress, not only medals. Finishing something difficult or trying again after a mistake also counts.",
 
     required: false,
   },

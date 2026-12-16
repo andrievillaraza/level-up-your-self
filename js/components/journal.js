@@ -196,6 +196,10 @@ function renderGalleryPage(container, galleryId, state) {
 
       appendEntry(section, question, state.reflections[exhibit.id]);
 
+      if (exhibit.optionalReflection && state.reflections[`${exhibit.id}-optional`]?.trim()) {
+        appendEntry(section, exhibit.optionalReflection, state.reflections[`${exhibit.id}-optional`]);
+      }
+
       container.append(section);
     });
 

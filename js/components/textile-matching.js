@@ -62,6 +62,8 @@ export function renderTextileMatching(activity, container, onComplete) {
 
     button.append(label);
 
+    button.setAttribute("aria-pressed", String(selectedItem === item.id));
+
     if (selectedItem === item.id) {
       button.classList.add("selected");
     }
@@ -69,9 +71,11 @@ export function renderTextileMatching(activity, container, onComplete) {
     button.addEventListener("click", () => {
       playSound("click");
 
-      selectedItem = item.id;
+      selectedItem = selectedItem === item.id ? null : item.id;
 
-      feedback.textContent = "Select the corresponding community.";
+      feedback.textContent = selectedItem
+        ? "Select the corresponding community."
+        : "";
 
       renderItems();
     });
@@ -192,6 +196,7 @@ export function renderTextileMatching(activity, container, onComplete) {
 
       remove.addEventListener("click", () => {
         matches.delete(target.id);
+        selectedItem = null;
 
         playSound("click");
 
@@ -219,17 +224,63 @@ export function renderTextileMatching(activity, container, onComplete) {
     });
 
     if (activity.mapImage) {
+      const stage = document.createElement("div");
+      stage.style.position = "relative";
+      stage.style.width = "100%";
+
       const image = document.createElement("img");
-
       image.className = "textile-map-image";
-      image.src = activity.mapImage;
       image.alt = "Map of the Philippines";
+      image.style.display = "block";
+      image.style.width = "100%";
+      image.style.height = "auto";
+      image.style.maxHeight = "none";
 
-      image.addEventListener("error", () => {
-        image.remove();
+      image.addEventListener("error", () => stage.remove(), { once: true });
+      stage.append(image);
+
+      activity.targets.forEach((target, index) => {
+        if (
+          !Number.isFinite(target.x) || !Number.isFinite(target.y) ||
+          target.x < 0 || target.x > 100 || target.y < 0 || target.y > 100
+        ) return;
+
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "textile-map-pin";
+        pin.textContent = String(index + 1);
+        const assigned = activity.items.find(
+          (item) => item.id === matches.get(target.id),
+        );
+        pin.setAttribute("aria-label", `${target.text}: ${assigned?.text ?? "Unmatched"}`);
+        pin.title = target.text;
+        pin.style.position = "absolute";
+        pin.style.left = `${target.x}%`;
+        pin.style.top = `${target.y}%`;
+        pin.style.transform = "translate(-50%, -50%)";
+        pin.style.minWidth = "36px";
+        pin.style.minHeight = "36px";
+        pin.style.padding = "2px";
+        if (assigned) pin.style.color = "var(--color-primary-light)";
+
+        pin.addEventListener("click", () => {
+          if (selectedItem) {
+            assignTextile(target.id, selectedItem);
+          } else {
+            playSound("click");
+            feedback.textContent = "Select a textile first.";
+          }
+        });
+        pin.addEventListener("dragover", (event) => event.preventDefault());
+        pin.addEventListener("drop", (event) => {
+          event.preventDefault();
+          assignTextile(target.id, event.dataTransfer.getData("text/plain"));
+        });
+        stage.append(pin);
       });
 
-      map.append(image);
+      image.src = activity.mapImage;
+      map.append(stage);
     }
 
     activity.targets.forEach((target) => {
@@ -261,6 +312,7 @@ export function renderTextileMatching(activity, container, onComplete) {
 
     playSound("correct");
 
+    submit.disabled = true;
     onComplete(Object.fromEntries(matches));
   });
 

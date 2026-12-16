@@ -23,19 +23,19 @@ const values = [
   "Compassion",
   "Respect",
   "Responsibility",
-  "Perseverance",
-  "Integrity",
+  "Hope",
+  "Justice",
 ];
 
 const traditions = [
-  "Respect for elders",
-  "Bayanihan",
-  "Family gatherings",
-  "Local languages",
-  "Traditional celebrations",
-  "Traditional food",
-  "Arts and cultural heritage",
-  "Community cooperation",
+  "Bayanihan or helping in the community",
+  "Speaking our local language",
+  "Cooking and sharing local food",
+  "Weaving and other local crafts",
+  "Community festivals and celebrations",
+  "Songs, dances, and stories",
+  "Showing respect to elders",
+  "Making parol",
 ];
 
 let currentStep = 0;
@@ -70,6 +70,12 @@ function renderStep() {
 
   const form = document.createElement("form");
   form.className = "final-reflection-form";
+
+  if (currentStep === 0) {
+    const introduction = document.createElement("p");
+    introduction.textContent = "You have explored five parts of yourself. Before you leave, look at your answers again. Keep what is still true, and change what is not.";
+    content.append(introduction);
+  }
 
   content.append(progress, progressBar, form);
 
@@ -139,11 +145,19 @@ function renderStep() {
       return;
     }
 
+    const previousState = getState();
+
     updateState((state) => {
       state.finalReflection[answer.key] = answer.value;
+      if (answer.discoveries) {
+        state.player.traits = answer.discoveries.traits;
+        state.player.possessions = answer.discoveries.possessions;
+        state.answers["backpack-activity"] = answer.discoveries.backpack;
+      }
     });
 
     if (!saveProgress()) {
+      replaceState(previousState);
       feedback.textContent = "Unable to save your progress. Please try again.";
       return;
     }
@@ -260,27 +274,51 @@ function renderMaterialReflection(form) {
     "Who are you beyond what you own and how others see you?",
   );
 
-  appendEarlierAnswer(form, "Your earlier traits", state.player.traits);
+  const traits = state.player.traits.map((value, index) =>
+    createTextField(form, `Personal trait ${index + 1} (keep or revise)`, value));
+  const possessions = state.player.possessions.map((value, index) =>
+    createTextField(form, `Possession ${index + 1} (keep or revise)`, value));
 
-  appendEarlierAnswer(
-    form,
-    "Your meaningful possessions",
-    state.player.possessions,
-  );
-
-  const backpack = state.answers["backpack-activity"];
-
-  if (Array.isArray(backpack)) {
-    appendEarlierAnswer(
-      form,
-      "Your Backpack discoveries",
-      backpack.map((item) => {
-        const name = item.itemId || "Object";
-
-        return name.charAt(0).toUpperCase() + name.slice(1);
-      }),
-    );
-  }
+  const activity = getActivity("backpack-activity");
+  const backpack = state.answers["backpack-activity"] ?? [];
+  const objectFields = Array.from({ length: 3 }, (_, index) => {
+    const saved = backpack[index] ?? {};
+    const label = document.createElement("label");
+    label.className = "final-reflection-field";
+    label.textContent = `Backpack object ${index + 1} (keep or revise)`;
+    const select = document.createElement("select");
+    select.required = true;
+    for (const item of activity.items) {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.text;
+      select.append(option);
+    }
+    select.value = saved.itemId ?? "";
+    label.append(select);
+    const meaningLabel = document.createElement("label");
+    meaningLabel.className = "final-reflection-field";
+    meaningLabel.textContent = "What does this object represent?";
+    const category = document.createElement("select");
+    category.required = true;
+    for (const item of activity.categories) {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.text;
+      category.append(option);
+    }
+    category.value = saved.category ?? "";
+    meaningLabel.append(category);
+    const note = createTextField(form, "Object note (optional)", saved.note ?? "");
+    note.required = false;
+    note.maxLength = 200;
+    select.addEventListener("change", () => {
+      category.value = "";
+      note.value = "";
+    });
+    note.closest("label").before(label, meaningLabel);
+    return { select, category, note };
+  });
 
   appendEarlierAnswer(
     form,
@@ -290,7 +328,7 @@ function renderMaterialReflection(form) {
 
   const input = createTextField(
     form,
-    "My reflection",
+    "Beyond what I own and how others see me, I am someone who...",
     state.finalReflection.material,
   );
 
@@ -300,8 +338,19 @@ function renderMaterialReflection(form) {
     return {
       key: "material",
       value,
-      valid: Boolean(value),
-      message: "Please write your reflection.",
+      discoveries: {
+        traits: traits.map((input) => input.value.trim()),
+        possessions: possessions.map((input) => input.value.trim()),
+        backpack: objectFields.map(({ select, category, note }) => ({
+          itemId: select.value, category: category.value, note: note.value.trim(),
+        })),
+      },
+      valid: Boolean(value) && [traits, possessions].every((fields) =>
+        fields.length === 3 && fields.every((field) => field.value.trim()) &&
+        new Set(fields.map((field) => field.value.trim().toLowerCase())).size === 3
+      ) && new Set(objectFields.map(({ select }) => select.value)).size === 3 &&
+        objectFields.every(({ select, category }) => select.value && category.value),
+      message: "Write your reflection and provide three distinct traits, possessions, and backpack objects with meanings.",
     };
   };
 }
@@ -312,7 +361,7 @@ function renderSpiritualReflection(form) {
   appendHeading(
     form,
     "What I Value",
-    "Choose the three values that matter most to you.",
+    "Which three values do you want to guide you as you keep growing?",
   );
 
   appendEarlierAnswer(
@@ -321,13 +370,16 @@ function renderSpiritualReflection(form) {
     state.reflections["lantern"],
   );
 
+  appendEarlierAnswer(form, "How my beliefs influence my decisions", state.reflections.compass);
+  appendEarlierAnswer(form, "How I respect different beliefs", state.reflections.heart);
+
   const decision = state.answers["lantern-activity"];
 
   if (decision?.value) {
     appendEarlierAnswer(
       form,
       "The value that guided your decision",
-      decision.value,
+      getActivity("lantern-activity")?.values?.find((item) => item.id === decision.value)?.text ?? decision.value,
     );
   }
 
@@ -356,7 +408,7 @@ function renderFilipinoReflection(form) {
   appendHeading(
     form,
     "Where I Come From",
-    "Reflect on the traditions and cultural values you want to carry forward.",
+    "Which Filipino traditions would you preserve, and which one would you help improve?",
   );
 
   appendEarlierAnswer(
@@ -370,6 +422,8 @@ function renderFilipinoReflection(form) {
     "What you learned from your community",
     state.reflections["bayanihan"],
   );
+
+  appendEarlierAnswer(form, "Respecting different Filipino cultures", state.reflections["regional-textile"]);
 
   const practice = state.answers["bayanihan-practice"];
 
@@ -392,12 +446,11 @@ function renderFilipinoReflection(form) {
 
   form.append(selectionHeading);
 
-  const getSelected = createSelection(
-    form,
-    traditions,
-    state.finalReflection.filipino.preserve,
-    traditions.length,
-  );
+  const savedTraditions = state.finalReflection.filipino.preserve;
+  const getSelected = createSelection(form, traditions, savedTraditions, traditions.length);
+  const custom = createTextField(form, "My own tradition to preserve (optional)",
+    savedTraditions.filter((item) => !traditions.includes(item)).join(", "));
+  custom.required = false;
 
   const improvement = createTextField(
     form,
@@ -407,6 +460,7 @@ function renderFilipinoReflection(form) {
 
   return () => {
     const preserve = getSelected();
+    if (custom.value.trim()) preserve.push(custom.value.trim());
     const improve = improvement.value.trim();
 
     return {
@@ -457,9 +511,13 @@ function renderMeaningReflection(form) {
     state.reflections["star"],
   );
 
+  const support = document.createElement("p");
+  support.textContent = "You do not have to face hard times alone. You can talk to someone you trust, such as a family member, a friend, a teacher, or a guidance counselor.";
+  form.append(support);
+
   const input = createTextField(
     form,
-    "My reason to keep going",
+    "When life gets hard, I keep going because...",
     state.finalReflection.meaning,
   );
 
@@ -484,9 +542,11 @@ function renderGrowthReflection(form) {
   appendHeading(
     form,
     "Who I Want to Become",
-    "Build on your earlier growth plan and decide how you want to move forward.",
+    "Who do you want to become, and what is your next step?",
   );
 
+  appendEarlierAnswer(form, "Your earlier strength", plan.strength);
+  appendEarlierAnswer(form, "Your earlier area for improvement", plan.improvement);
   appendEarlierAnswer(form, "Your earlier goal", plan.goal);
 
   appendEarlierAnswer(form, "Your planned small action", plan.action);
@@ -521,14 +581,14 @@ function renderGrowthReflection(form) {
 
   const goal = createTextField(
     form,
-    "My SMART goal",
+    "By my deadline, I will (specific action) so that I can (reason)...",
     previous.goal || plan.goal,
   );
 
   const guide = document.createElement("p");
 
   guide.textContent =
-    "Make your goal specific, measurable, achievable, relevant, and time-bound.";
+    "Specific: What exactly will I do? Measurable: How will I know that I did it? Achievable: Can I do it with the time and help I have? Relevant: Why does it matter to me? Time-bound: When will I finish? Example: By the last day of this month, I will review my notes for 20 minutes three times a week so that I can feel more prepared for quizzes.";
 
   form.append(guide);
 

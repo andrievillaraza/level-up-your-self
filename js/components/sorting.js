@@ -4,7 +4,19 @@
 
 import { playSound } from "../core/audio.js";
 
+function shuffle(items) {
+  const result = [...items];
+
+  for (let index = result.length - 1; index > 0; index--) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
+  }
+
+  return result;
+}
+
 export function renderSortingActivity(activity, container, onComplete) {
+  const shuffledItems = shuffle(activity.items);
   const assignments = new Map();
   let selectedItem = null;
 
@@ -106,7 +118,7 @@ export function renderSortingActivity(activity, container, onComplete) {
     availableItems.replaceChildren();
     categories.replaceChildren();
 
-    activity.items.forEach((item) => {
+    shuffledItems.forEach((item) => {
       if (!assignments.has(item.id)) {
         availableItems.append(createItem(item));
       }
@@ -148,7 +160,7 @@ export function renderSortingActivity(activity, container, onComplete) {
         assignItem(itemId, category.id);
       });
 
-      activity.items.forEach((item) => {
+      shuffledItems.forEach((item) => {
         if (assignments.get(item.id) === category.id) {
           dropZone.append(createItem(item, true));
         }

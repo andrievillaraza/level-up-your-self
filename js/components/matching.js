@@ -4,7 +4,19 @@
 
 import { playSound } from "../core/audio.js";
 
+function shuffle(items) {
+  const result = [...items];
+
+  for (let index = result.length - 1; index > 0; index--) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
+  }
+
+  return result;
+}
+
 export function renderMatchingActivity(activity, container, onComplete) {
+  const shuffledTargets = shuffle(activity.targets);
   const matches = new Map();
   let selectedItem = null;
 
@@ -105,7 +117,7 @@ export function renderMatchingActivity(activity, container, onComplete) {
       availableItems.append(button);
     });
 
-    activity.targets.forEach((target) => {
+    shuffledTargets.forEach((target) => {
       const card = document.createElement("div");
       card.className = "matching-target";
 

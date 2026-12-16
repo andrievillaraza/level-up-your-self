@@ -39,7 +39,28 @@ export function renderReflection(exhibit, container, onComplete) {
   submitButton.className = "reflection-submit";
   submitButton.textContent = "Save Reflection";
 
-  form.append(label, textarea, feedback, submitButton);
+  form.append(label, textarea);
+
+  const optionalKey = `${exhibit.id}-optional`;
+  let optionalInput = null;
+
+  if (exhibit.optionalReflection) {
+    const optionalLabel = document.createElement("label");
+    optionalLabel.htmlFor = "reflection-optional-answer";
+    optionalLabel.textContent = `${exhibit.optionalReflection} (Optional)`;
+
+    optionalInput = document.createElement("textarea");
+    optionalInput.id = "reflection-optional-answer";
+    optionalInput.className = "reflection-input";
+    optionalInput.placeholder = "Write your thoughts here, or leave blank.";
+    optionalInput.rows = 3;
+    optionalInput.maxLength = 500;
+    optionalInput.value = state.reflections[optionalKey] ?? "";
+
+    form.append(optionalLabel, optionalInput);
+  }
+
+  form.append(feedback, submitButton);
   container.append(title, form);
 
   form.addEventListener("submit", (event) => {
@@ -56,6 +77,10 @@ export function renderReflection(exhibit, container, onComplete) {
 
     updateState((state) => {
       state.reflections[exhibit.id] = answer;
+
+      if (optionalInput) {
+        state.reflections[optionalKey] = optionalInput.value.trim();
+      }
     });
 
     const saved = saveProgress();
@@ -70,6 +95,7 @@ export function renderReflection(exhibit, container, onComplete) {
     feedback.textContent = "Reflection saved.";
 
     textarea.disabled = true;
+    if (optionalInput) optionalInput.disabled = true;
     submitButton.disabled = true;
 
     onComplete(answer);
