@@ -46,6 +46,67 @@ let testingMode = true;
 let loadingRequest = 0;
 let loadingTimer = null;
 
+function resetHotspotLayout() {
+  hotspots.style.removeProperty("inset");
+  hotspots.style.removeProperty("left");
+  hotspots.style.removeProperty("top");
+  hotspots.style.removeProperty("width");
+  hotspots.style.removeProperty("height");
+}
+
+function updateHotspotLayout() {
+  if (testingMode) {
+    resetHotspotLayout();
+    return;
+  }
+
+  const sceneWidth = scene.clientWidth;
+  const sceneHeight = scene.clientHeight;
+
+  const imageWidth = background.naturalWidth;
+  const imageHeight = background.naturalHeight;
+
+  if (
+    !sceneWidth ||
+    !sceneHeight ||
+    !imageWidth ||
+    !imageHeight ||
+    background.hidden
+  ) {
+    resetHotspotLayout();
+    return;
+  }
+
+  const fit = getComputedStyle(background).objectFit;
+
+  const scale =
+    fit === "cover"
+      ? Math.max(sceneWidth / imageWidth, sceneHeight / imageHeight)
+      : Math.min(sceneWidth / imageWidth, sceneHeight / imageHeight);
+
+  const width = imageWidth * scale;
+  const height = imageHeight * scale;
+
+  const left = (sceneWidth - width) / 2;
+  const top = (sceneHeight - height) / 2;
+
+  hotspots.style.inset = "auto";
+  hotspots.style.left = `${left}px`;
+  hotspots.style.top = `${top}px`;
+  hotspots.style.width = `${width}px`;
+  hotspots.style.height = `${height}px`;
+}
+
+background.addEventListener("load", updateHotspotLayout);
+
+background.addEventListener("error", resetHotspotLayout);
+
+const sceneResizeObserver = new ResizeObserver(updateHotspotLayout);
+
+sceneResizeObserver.observe(scene);
+
+window.addEventListener("resize", updateHotspotLayout);
+
 function hideLoadingIndicator() {
   clearTimeout(loadingTimer);
   loadingTimer = null;
@@ -78,7 +139,8 @@ function loadRoomBackground(room) {
     }
   }, 150);
 
-  background.decode()
+  background
+    .decode()
     .catch(() => {
       // allow navigation when a background cannot be loaded
     })
@@ -112,6 +174,8 @@ export function renderScene(roomId, onInteraction) {
     loadingRequest++;
     hideLoadingIndicator();
 
+    resetHotspotLayout();
+
     background.hidden = true;
 
     hotspots.classList.add("testing-mode");
@@ -120,9 +184,13 @@ export function renderScene(roomId, onInteraction) {
   } else {
     hotspots.classList.remove("testing-mode");
 
+    resetHotspotLayout();
+
     loadRoomBackground(room);
 
     renderHotspots(room.hotspots, interactionHandler);
+
+    updateHotspotLayout();
   }
 
   if (roomChanged) {

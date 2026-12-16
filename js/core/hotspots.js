@@ -2,7 +2,6 @@
  * creates and manages interactive areas and exhibit indicators within museum scenes.
  */
 
-import { getExhibit } from "../data/exhibits.js";
 import { isExhibitComplete } from "./progress.js";
 
 function createExhibitIndicator(hotspot) {
@@ -10,7 +9,7 @@ function createExhibitIndicator(hotspot) {
         return null;
     }
 
-    const exhibit = getExhibit(hotspot.target);
+    const exhibit = hotspot.exhibit;
 
     if (!exhibit) {
         return null;

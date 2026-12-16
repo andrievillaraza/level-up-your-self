@@ -116,6 +116,7 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 1;
 }
 
 .hotspot {
@@ -483,30 +484,41 @@ button:focus-visible {
 }
 
 #museum {
-  width: min(100vw, calc(100dvh * 16 / 9));
+  width: 100%;
+  height: 100dvh;
   max-width: none;
 }
 
 #scene {
   position: relative;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   overflow: hidden;
+  isolation: isolate;
 }
 
 #scene-background {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   image-rendering: pixelated;
+}
+
+@media screen and (orientation: portrait) {
+  #scene-background {
+    object-fit: contain;
+  }
 }
 
 #scene-ui {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 2;
 }
 
 #top-bar,
