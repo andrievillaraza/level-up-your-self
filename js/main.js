@@ -78,9 +78,8 @@ function initializeAudio() {
     "click",
     () => {
       unlockAudio();
-      playMusic(activeMusic);
     },
-    { once: true, capture: true },
+    { capture: true },
   );
 }
 

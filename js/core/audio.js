@@ -68,10 +68,7 @@ function getAudioSettings() {
 function updateMusicVolume() {
   const { musicVolume } = getAudioSettings();
 
-  music.volume = Math.max(
-    0,
-    Math.min(1, musicVolume * fadeLevel),
-  );
+  music.volume = Math.max(0, Math.min(1, musicVolume * fadeLevel));
 }
 
 function cancelFade() {
@@ -88,13 +85,9 @@ function fadeMusic(target, duration, onComplete) {
   const startTime = performance.now();
 
   function animate(now) {
-    const progress = Math.min(
-      (now - startTime) / duration,
-      1,
-    );
+    const progress = Math.min((now - startTime) / duration, 1);
 
-    fadeLevel =
-      startLevel + (target - startLevel) * progress;
+    fadeLevel = startLevel + (target - startLevel) * progress;
 
     updateMusicVolume();
 
@@ -127,32 +120,47 @@ function startTrack(track, request) {
   fadeLevel = 0;
   updateMusicVolume();
 
-  if (
-    !audioUnlocked ||
-    !settings.musicEnabled ||
-    unavailableAudio.has(track)
-  ) {
+  if (!audioUnlocked || !settings.musicEnabled || unavailableAudio.has(track)) {
     return;
   }
 
-  music.play()
+  music
+    .play()
     .then(() => {
       if (request !== transitionId) return;
 
       fadeMusic(1, FADE_IN_DURATION);
     })
     .catch((error) => {
-      if (
-        request === transitionId &&
-        error.name !== "AbortError"
-      ) {
-        console.warn("Background music unavailable:", track);
+      if (request === transitionId && error.name !== "AbortError") {
+        console.warn(
+          "Unable to play background music:",
+          track,
+          error.name,
+          error.message,
+        );
       }
     });
 }
 
 export function unlockAudio() {
   audioUnlocked = true;
+
+  const settings = getAudioSettings();
+
+  if (
+    !settings.musicEnabled ||
+    !requestedTrack ||
+    unavailableAudio.has(requestedTrack) ||
+    !music.paused ||
+    fadeFrame !== null
+  ) {
+    return;
+  }
+
+  const request = ++transitionId;
+
+  startTrack(requestedTrack, request);
 }
 
 export function playMusic(roomId) {
@@ -162,6 +170,16 @@ export function playMusic(roomId) {
 
   const track = `./assets/audio/music/${filename}`;
   const settings = getAudioSettings();
+
+  if (
+    requestedTrack === track &&
+    currentTrack === track &&
+    !music.paused &&
+    audioUnlocked &&
+    settings.musicEnabled
+  ) {
+    return;
+  }
 
   requestedTrack = track;
 
