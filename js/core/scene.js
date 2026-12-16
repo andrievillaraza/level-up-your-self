@@ -1,5 +1,6 @@
 /**
- * renders museum rooms and manages the active scene.
+ * renders museum rooms, manages the active scene,
+ * and displays a loading indicator for room backgrounds.
  */
 
 import { rooms } from "../data/rooms.js";
@@ -23,10 +24,70 @@ openingMessage.hidden = true;
 
 scene.append(openingMessage);
 
+const loadingIndicator = document.createElement("div");
+loadingIndicator.id = "scene-loading";
+loadingIndicator.hidden = true;
+loadingIndicator.setAttribute("role", "status");
+
+const hourglass = document.createElement("div");
+hourglass.className = "loading-hourglass";
+hourglass.setAttribute("aria-hidden", "true");
+
+const loadingText = document.createElement("p");
+loadingText.textContent = "Loading room...";
+
+loadingIndicator.append(hourglass, loadingText);
+scene.append(loadingIndicator);
+
 let currentRoom = null;
 let interactionHandler = null;
 
 let testingMode = true;
+let loadingRequest = 0;
+let loadingTimer = null;
+
+function hideLoadingIndicator() {
+  clearTimeout(loadingTimer);
+  loadingTimer = null;
+  loadingIndicator.hidden = true;
+}
+
+function loadRoomBackground(room) {
+  const request = ++loadingRequest;
+
+  hideLoadingIndicator();
+
+  background.hidden = false;
+  background.alt = room.name;
+
+  if (!room.background) {
+    background.removeAttribute("src");
+    background.hidden = true;
+    return;
+  }
+
+  background.src = room.background;
+
+  if (background.complete) {
+    return;
+  }
+
+  loadingTimer = setTimeout(() => {
+    if (request === loadingRequest && !testingMode) {
+      loadingIndicator.hidden = false;
+    }
+  }, 150);
+
+  background.decode()
+    .catch(() => {
+      // allow navigation when a background cannot be loaded
+    })
+    .finally(() => {
+      if (request === loadingRequest) {
+        hideLoadingIndicator();
+      }
+    });
+}
 
 export function renderScene(roomId, onInteraction) {
   const room = rooms[roomId];
@@ -48,18 +109,18 @@ export function renderScene(roomId, onInteraction) {
   clearHotspots();
 
   if (testingMode) {
+    loadingRequest++;
+    hideLoadingIndicator();
+
     background.hidden = true;
 
     hotspots.classList.add("testing-mode");
 
     renderTestingPanel(hotspots, roomId, interactionHandler);
   } else {
-    background.hidden = false;
-
     hotspots.classList.remove("testing-mode");
 
-    background.src = room.background;
-    background.alt = room.name;
+    loadRoomBackground(room);
 
     renderHotspots(room.hotspots, interactionHandler);
   }
@@ -76,9 +137,19 @@ export function renderScene(roomId, onInteraction) {
 }
 
 export function refreshTestingPanel() {
-  if (!testingMode || !currentRoom) return;
+  if (!currentRoom || !interactionHandler) {
+    return;
+  }
 
-  renderTestingPanel(hotspots, currentRoom, interactionHandler);
+  if (testingMode) {
+    renderTestingPanel(hotspots, currentRoom, interactionHandler);
+  } else {
+    const room = rooms[currentRoom];
+
+    if (room) {
+      renderHotspots(room.hotspots, interactionHandler);
+    }
+  }
 }
 
 export function setTestingMode(enabled) {

@@ -341,7 +341,11 @@ function showGalleryCompletion(galleryId) {
 
       image.src = artifact.image;
 
-      display.append(image);
+      const sparkle = document.createElement("div");
+      sparkle.className = "artifact-sparkle";
+      sparkle.setAttribute("aria-hidden", "true");
+
+      display.append(image, sparkle);
       reward.append(display);
     }
 
@@ -368,7 +372,34 @@ function showGalleryCompletion(galleryId) {
     closeExhibit();
   });
 
-  reward.append(counter, button);
+  reward.append(counter);
+
+  if (progress.completed === progress.total) {
+    const celebration = document.createElement("div");
+    celebration.className = "room-unlock-celebration";
+
+    const key = document.createElement("img");
+    key.className = "museum-key";
+    key.alt = "";
+    key.draggable = false;
+
+    key.addEventListener("error", () => key.remove(), { once: true });
+
+    key.src = "./assets/objects/museum-key.png";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Room of Becoming Unlocked!";
+
+    const message = document.createElement("p");
+    message.textContent =
+      "You have collected all five artifacts. The final room awaits you. Your journey of self-discovery is ready for its next chapter.";
+
+    celebration.append(key, heading, message);
+
+    reward.append(celebration);
+  }
+
+  reward.append(button);
 
   content.append(reward);
 }

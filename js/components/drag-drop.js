@@ -1,5 +1,5 @@
 /**
- * lets players drag, select, and organize objects.
+ * lets players drag, select, and organize objects with illustrated item cards.
  */
 
 export function renderDragDropActivity(activity, container, onComplete) {
@@ -25,6 +25,25 @@ export function renderDragDropActivity(activity, container, onComplete) {
   submitButton.type = "button";
   submitButton.className = "activity-submit";
   submitButton.textContent = "Submit Answer";
+
+  function createItemImage(item) {
+    if (!item.image) {
+      return null;
+    }
+
+    const image = document.createElement("img");
+    image.className = "drag-item-image";
+    image.alt = "";
+    image.draggable = false;
+
+    image.addEventListener("error", () => {
+      image.remove();
+    }, { once: true });
+
+    image.src = item.image;
+
+    return image;
+  }
 
   function updateCounter() {
     counter.textContent = `${selected.size}/${activity.requiredCount} objects selected`;
@@ -73,8 +92,19 @@ export function renderDragDropActivity(activity, container, onComplete) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "drag-item";
-      button.textContent = item.text;
       button.draggable = true;
+
+      const image = createItemImage(item);
+
+      if (image) {
+        button.append(image);
+      }
+
+      const name = document.createElement("span");
+      name.className = "drag-item-name";
+      name.textContent = item.text;
+
+      button.append(name);
 
       button.addEventListener("dragstart", (event) => {
         event.dataTransfer.setData("text/plain", item.id);
@@ -94,8 +124,19 @@ export function renderDragDropActivity(activity, container, onComplete) {
       const card = document.createElement("div");
       card.className = "selected-item";
 
+      const header = document.createElement("div");
+      header.className = "selected-item-header";
+
+      const image = createItemImage(item);
+
+      if (image) {
+        header.append(image);
+      }
+
       const name = document.createElement("h4");
       name.textContent = item.text;
+
+      header.append(name);
 
       const label = document.createElement("label");
       label.htmlFor = `category-${itemId}`;
@@ -124,7 +165,7 @@ export function renderDragDropActivity(activity, container, onComplete) {
         answer.category = category.value;
       });
 
-      card.append(name, label, category);
+      card.append(header, label, category);
 
       if (activity.allowNote) {
         const note = document.createElement("textarea");
@@ -160,6 +201,7 @@ export function renderDragDropActivity(activity, container, onComplete) {
   dropLabel.textContent = "Drag objects here or click an object to add it.";
 
   dropZone.append(dropLabel, counter, selectedItems);
+
   dropZone.addEventListener("dragover", (event) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = "move";

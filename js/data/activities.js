@@ -32,12 +32,36 @@ export const activities = {
     question: "Choose three objects that represent you.",
     requiredCount: 3,
     items: [
-      { id: "notebook", text: "Notebook" },
-      { id: "headphones", text: "Headphones" },
-      { id: "photo", text: "Photograph" },
-      { id: "phone", text: "Phone" },
-      { id: "book", text: "Book" },
-      { id: "keychain", text: "Keychain" },
+      {
+        id: "notebook",
+        text: "Notebook",
+        image: "./assets/objects/material/items/notebook.png",
+      },
+      {
+        id: "headphones",
+        text: "Headphones",
+        image: "./assets/objects/material/items/headphones.png",
+      },
+      {
+        id: "photo",
+        text: "Photograph",
+        image: "./assets/objects/material/items/photograph.png",
+      },
+      {
+        id: "phone",
+        text: "Phone",
+        image: "./assets/objects/material/items/phone.png",
+      },
+      {
+        id: "book",
+        text: "Book",
+        image: "./assets/objects/material/items/book.png",
+      },
+      {
+        id: "keychain",
+        text: "Keychain",
+        image: "./assets/objects/material/items/keychain.png",
+      },
     ],
     categories: [
       { id: "memory", text: "A memory" },

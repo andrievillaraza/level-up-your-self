@@ -1,4 +1,49 @@
-/** creates and manages interactive areas within museum scenes. */
+/**
+ * creates and manages interactive areas and exhibit indicators within museum scenes.
+ */
+
+import { getExhibit } from "../data/exhibits.js";
+import { isExhibitComplete } from "./progress.js";
+
+function createExhibitIndicator(hotspot) {
+    if (hotspot.type !== "exhibit") {
+        return null;
+    }
+
+    const exhibit = getExhibit(hotspot.target);
+
+    if (!exhibit) {
+        return null;
+    }
+
+    let iconName;
+    let status;
+
+    if (!exhibit.required) {
+        iconName = "bonus";
+        status = "Optional exhibit";
+    } else if (isExhibitComplete(exhibit.gallery, exhibit.id)) {
+        iconName = "explored";
+        status = "Completed exhibit";
+    } else {
+        iconName = "unexplored";
+        status = "Unfinished exhibit";
+    }
+
+    const indicator = document.createElement("img");
+
+    indicator.className = `hotspot-indicator ${iconName}`;
+    indicator.alt = status;
+    indicator.draggable = false;
+
+    indicator.addEventListener("error", () => {
+        indicator.remove();
+    }, { once: true });
+
+    indicator.src = `./assets/icons/${iconName}.png`;
+
+    return indicator;
+}
 
 export function renderHotspots(hotspots, onInteract) {
     const container = document.getElementById("hotspots");
@@ -19,6 +64,17 @@ export function renderHotspots(hotspots, onInteract) {
         button.style.top = `${hotspot.y}%`;
         button.style.width = `${hotspot.width}%`;
         button.style.height = `${hotspot.height}%`;
+
+        const indicator = createExhibitIndicator(hotspot);
+
+        if (indicator) {
+            button.append(indicator);
+
+            button.setAttribute(
+                "aria-label",
+                `${hotspot.label} — ${indicator.alt}`
+            );
+        }
 
         button.addEventListener("click", () => {
             onInteract(hotspot);
