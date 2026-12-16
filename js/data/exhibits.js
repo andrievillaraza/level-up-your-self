@@ -7,6 +7,7 @@ export const exhibits = {
     id: "family-photo",
     gallery: "material",
     title: "Family Photo Frame",
+    image: "./assets/objects/material/family-photo.png",
     description: "Represents family relationships and shared memories.",
     concept:
       "Our Material Self includes our body, clothing, family, home, and belongings.",
@@ -19,6 +20,7 @@ export const exhibits = {
     id: "backpack",
     gallery: "material",
     title: "Backpack",
+    image: "./assets/objects/material/backpack.png",
     description: "Represents everyday student life and the things we carry.",
     concept: "Objects can show our preferences and carry memories.",
     activityId: "backpack-activity",
@@ -30,6 +32,7 @@ export const exhibits = {
     id: "keepsake-box",
     gallery: "material",
     title: "Keepsake Box",
+    image: "./assets/objects/material/keepsake-box.png",
     description:
       "Represents meaningful objects connected to memories and experiences.",
     concept:
