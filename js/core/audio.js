@@ -1,5 +1,6 @@
 /**
- * manages background music, sound effects, and audio settings.
+ * manages background music, smooth audio transitions,
+ * sound effects, and player audio preferences.
  */
 
 import { getState } from "./state.js";
@@ -28,13 +29,21 @@ const soundEffects = {
   complete: "complete.mp3",
 };
 
+const FADE_OUT_DURATION = 300;
+const FADE_IN_DURATION = 500;
+
 const music = new Audio();
 
 music.loop = true;
 music.preload = "none";
 
 let currentTrack = null;
+let requestedTrack = null;
 let audioUnlocked = false;
+
+let fadeFrame = null;
+let transitionId = 0;
+let fadeLevel = 1;
 
 const activeEffects = new Set();
 const unavailableAudio = new Set();
@@ -56,6 +65,92 @@ function getAudioSettings() {
   };
 }
 
+function updateMusicVolume() {
+  const { musicVolume } = getAudioSettings();
+
+  music.volume = Math.max(
+    0,
+    Math.min(1, musicVolume * fadeLevel),
+  );
+}
+
+function cancelFade() {
+  if (fadeFrame !== null) {
+    cancelAnimationFrame(fadeFrame);
+    fadeFrame = null;
+  }
+}
+
+function fadeMusic(target, duration, onComplete) {
+  cancelFade();
+
+  const startLevel = fadeLevel;
+  const startTime = performance.now();
+
+  function animate(now) {
+    const progress = Math.min(
+      (now - startTime) / duration,
+      1,
+    );
+
+    fadeLevel =
+      startLevel + (target - startLevel) * progress;
+
+    updateMusicVolume();
+
+    if (progress < 1) {
+      fadeFrame = requestAnimationFrame(animate);
+    } else {
+      fadeFrame = null;
+
+      if (typeof onComplete === "function") {
+        onComplete();
+      }
+    }
+  }
+
+  fadeFrame = requestAnimationFrame(animate);
+}
+
+function startTrack(track, request) {
+  if (request !== transitionId) return;
+
+  const settings = getAudioSettings();
+
+  music.pause();
+
+  if (currentTrack !== track) {
+    currentTrack = track;
+    music.src = track;
+  }
+
+  fadeLevel = 0;
+  updateMusicVolume();
+
+  if (
+    !audioUnlocked ||
+    !settings.musicEnabled ||
+    unavailableAudio.has(track)
+  ) {
+    return;
+  }
+
+  music.play()
+    .then(() => {
+      if (request !== transitionId) return;
+
+      fadeMusic(1, FADE_IN_DURATION);
+    })
+    .catch((error) => {
+      if (
+        request === transitionId &&
+        error.name !== "AbortError"
+      ) {
+        console.warn("Background music unavailable:", track);
+      }
+    });
+}
+
 export function unlockAudio() {
   audioUnlocked = true;
 }
@@ -68,35 +163,58 @@ export function playMusic(roomId) {
   const track = `./assets/audio/music/${filename}`;
   const settings = getAudioSettings();
 
+  requestedTrack = track;
+
+  const request = ++transitionId;
+
+  cancelFade();
+
   if (unavailableAudio.has(track)) {
     music.pause();
     currentTrack = null;
     return;
   }
 
-  if (currentTrack !== track) {
-    music.pause();
-    currentTrack = track;
-    music.src = track;
-  }
-
-  music.volume = settings.musicVolume;
-
   if (!audioUnlocked || !settings.musicEnabled) {
     music.pause();
+
+    if (currentTrack !== track) {
+      currentTrack = track;
+      music.src = track;
+    }
+
+    fadeLevel = 1;
+    updateMusicVolume();
+
     return;
   }
 
-  if (music.paused) {
-    music.play().catch(() => {
-      console.warn("Background music unavailable:", filename);
+  if (currentTrack === track && !music.paused) {
+    fadeMusic(1, FADE_IN_DURATION);
+    return;
+  }
+
+  if (currentTrack && !music.paused) {
+    fadeMusic(0, FADE_OUT_DURATION, () => {
+      startTrack(track, request);
     });
+  } else {
+    startTrack(track, request);
   }
 }
 
 export function stopMusic() {
+  transitionId++;
+
+  cancelFade();
+
   music.pause();
   music.currentTime = 0;
+
+  requestedTrack = null;
+  fadeLevel = 1;
+
+  updateMusicVolume();
 }
 
 export function playSound(effectId) {
@@ -140,19 +258,27 @@ export function playSound(effectId) {
 export function applyAudioSettings() {
   const settings = getAudioSettings();
 
-  music.volume = settings.musicVolume;
+  updateMusicVolume();
 
   if (!settings.musicEnabled) {
+    transitionId++;
+
+    cancelFade();
     music.pause();
+
+    fadeLevel = 1;
+    updateMusicVolume();
   } else if (
     audioUnlocked &&
-    currentTrack &&
-    !unavailableAudio.has(currentTrack) &&
+    requestedTrack &&
+    !unavailableAudio.has(requestedTrack) &&
     music.paused
   ) {
-    music.play().catch(() => {
-      console.warn("Unable to resume music.");
-    });
+    const request = ++transitionId;
+
+    cancelFade();
+
+    startTrack(requestedTrack, request);
   }
 
   activeEffects.forEach((effect) => {
