@@ -2,6 +2,8 @@
  * lets players drag, select, and organize objects with illustrated item cards.
  */
 
+import { playSound } from "../core/audio.js";
+
 export function renderDragDropActivity(activity, container, onComplete) {
   const selected = new Map();
 
@@ -36,9 +38,13 @@ export function renderDragDropActivity(activity, container, onComplete) {
     image.alt = "";
     image.draggable = false;
 
-    image.addEventListener("error", () => {
-      image.remove();
-    }, { once: true });
+    image.addEventListener(
+      "error",
+      () => {
+        image.remove();
+      },
+      { once: true },
+    );
 
     image.src = item.image;
 
@@ -67,6 +73,8 @@ export function renderDragDropActivity(activity, container, onComplete) {
       note: "",
     });
 
+    playSound("click");
+
     feedback.textContent = "";
 
     renderItems();
@@ -74,6 +82,8 @@ export function renderDragDropActivity(activity, container, onComplete) {
 
   function removeItem(itemId) {
     selected.delete(itemId);
+
+    playSound("click");
 
     feedback.textContent = "";
 
@@ -162,6 +172,8 @@ export function renderDragDropActivity(activity, container, onComplete) {
       category.value = answer.category;
 
       category.addEventListener("change", () => {
+        playSound("click");
+
         answer.category = category.value;
       });
 
@@ -216,6 +228,8 @@ export function renderDragDropActivity(activity, container, onComplete) {
   });
 
   submitButton.addEventListener("click", () => {
+    playSound("click");
+
     if (selected.size !== activity.requiredCount) {
       feedback.textContent = `Please select ${activity.requiredCount} objects.`;
       return;

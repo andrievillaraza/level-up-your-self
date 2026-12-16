@@ -3,6 +3,7 @@
  */
 
 import { getActivity } from "../data/activities.js";
+import { playSound } from "../core/audio.js";
 import { renderDragDropActivity } from "./drag-drop.js";
 import { renderMatchingActivity } from "./matching.js";
 import { renderSortingActivity } from "./sorting.js";
@@ -52,7 +53,7 @@ export function renderActivity(activityId, container, onComplete) {
       renderTextileMatching(activity, container, onComplete);
       break;
 
-    default:{
+    default: {
       const message = document.createElement("p");
       message.textContent = "This activity is not available yet.";
 
@@ -119,6 +120,8 @@ function renderChoiceActivity(activity, container, onComplete) {
     text.textContent = option.text;
 
     input.addEventListener("change", () => {
+      playSound("click");
+
       feedback.textContent = "";
       updateSelections();
     });
@@ -157,11 +160,15 @@ function renderChoiceActivity(activity, container, onComplete) {
     const selected = getSelectedAnswers();
 
     if (selected.length === 0) {
+      playSound("click");
+
       feedback.textContent = "Please select an answer.";
       return;
     }
 
     if (selected.length > maxSelections) {
+      playSound("click");
+
       feedback.textContent = `Please select no more than ${maxSelections} options.`;
       return;
     }
@@ -169,9 +176,17 @@ function renderChoiceActivity(activity, container, onComplete) {
     const answer = isMultiple ? selected : selected[0];
 
     if (!isCorrectAnswer(activity, answer)) {
+      playSound("incorrect");
+
       feedback.textContent = "Not quite. Try again.";
       return;
     }
+
+    const hasCorrectAnswer = isMultiple
+      ? Array.isArray(activity.correctAnswers)
+      : activity.correctAnswer !== undefined;
+
+    playSound(hasCorrectAnswer ? "correct" : "click");
 
     feedback.textContent = "Answer submitted.";
 
