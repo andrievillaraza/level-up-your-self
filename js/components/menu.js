@@ -13,6 +13,22 @@ export function renderMainMenu(container, onStart, onContinue) {
   const menu = document.createElement("div");
   menu.className = "main-menu";
 
+  const logo = document.createElement("img");
+  logo.className = "menu-logo";
+  logo.alt = "";
+  logo.width = 128;
+  logo.height = 128;
+  logo.draggable = false;
+  logo.src = "./assets/icons/logo.png";
+
+  logo.addEventListener(
+    "error",
+    () => {
+      logo.remove();
+    },
+    { once: true },
+  );
+
   const title = document.createElement("h1");
   title.textContent = "Level Up Your Self";
 
@@ -62,7 +78,7 @@ export function renderMainMenu(container, onStart, onContinue) {
 
   createButton("About Project", showAboutProject);
 
-  menu.append(title, subtitle, actions);
+  menu.append(logo, title, subtitle, actions);
 
   container.append(menu);
 }

@@ -38,6 +38,29 @@ export function openExhibit(exhibit) {
   title.textContent = exhibit.title;
   content.replaceChildren();
 
+  if (exhibit.image) {
+    const illustration = document.createElement("div");
+    illustration.className = "exhibit-illustration";
+
+    const image = document.createElement("img");
+    image.className = "exhibit-image";
+    image.alt = exhibit.title;
+    image.draggable = false;
+
+    image.addEventListener(
+      "error",
+      () => {
+        illustration.remove();
+      },
+      { once: true },
+    );
+
+    image.src = exhibit.image;
+
+    illustration.append(image);
+    content.append(illustration);
+  }
+
   const description = document.createElement("p");
   description.textContent = exhibit.description;
 
@@ -192,29 +215,21 @@ function showActivityButton(exhibit) {
 }
 
 function showValuePractice(exhibit) {
-    renderValuePractice(content, (answer) => {
-        saveActivityAnswer(
-            "bayanihan-practice",
-            answer,
-            () => {
-                title.textContent = exhibit.title;
-                showReflection(exhibit);
-            }
-        );
+  renderValuePractice(content, (answer) => {
+    saveActivityAnswer("bayanihan-practice", answer, () => {
+      title.textContent = exhibit.title;
+      showReflection(exhibit);
     });
+  });
 }
 
 function showPathwayExplanation(exhibit) {
-    renderPathwayExplanation(content, (answer) => {
-        saveActivityAnswer(
-            "pathway-explanation",
-            answer,
-            () => {
-                title.textContent = exhibit.title;
-                showReflection(exhibit);
-            }
-        );
+  renderPathwayExplanation(content, (answer) => {
+    saveActivityAnswer("pathway-explanation", answer, () => {
+      title.textContent = exhibit.title;
+      showReflection(exhibit);
     });
+  });
 }
 
 function showReflection(exhibit) {
@@ -307,6 +322,29 @@ function showGalleryCompletion(galleryId) {
   reward.append(label);
 
   if (artifact) {
+    if (artifact.image) {
+      const display = document.createElement("div");
+      display.className = "artifact-display";
+
+      const image = document.createElement("img");
+      image.className = "artifact-image";
+      image.alt = artifact.name;
+      image.draggable = false;
+
+      image.addEventListener(
+        "error",
+        () => {
+          display.remove();
+        },
+        { once: true },
+      );
+
+      image.src = artifact.image;
+
+      display.append(image);
+      reward.append(display);
+    }
+
     const name = document.createElement("h3");
     name.className = "artifact-name";
     name.textContent = artifact.name;
@@ -323,6 +361,7 @@ function showGalleryCompletion(galleryId) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = "Return to Central Hall";
+  button.classList.add("button-primary");
 
   button.addEventListener("click", () => {
     returnToLobby();

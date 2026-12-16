@@ -2,7 +2,7 @@
  * manages the five final reflection screens and saves final discoveries.
  */
 
-import { getState, updateState } from "../core/state.js";
+import { getState, updateState, replaceState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
 import { areAllGalleriesComplete } from "../core/progress.js";
 import { getActivity } from "../data/activities.js";
@@ -593,11 +593,15 @@ function renderGrowthReflection(form) {
 }
 
 function finishReflection() {
+  const previousState = getState();
+
   updateState((state) => {
     state.journeyCompleted = true;
   });
 
   if (!saveProgress()) {
+    replaceState(previousState);
+
     const feedback = content.querySelector(".reflection-feedback");
 
     feedback.textContent =

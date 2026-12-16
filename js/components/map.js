@@ -139,7 +139,7 @@ function createLocation(location, currentRoom, onNavigate) {
   const iconName = !unlocked
     ? "locked"
     : status.completed
-      ? "complete"
+      ? "completed"
       : "unlocked";
 
   const icon = createIcon(iconName);

@@ -36,6 +36,8 @@ export function renderScene(roomId, onInteraction) {
     return false;
   }
 
+  const roomChanged = currentRoom !== roomId;
+
   currentRoom = roomId;
   interactionHandler = onInteraction;
 
@@ -62,17 +64,21 @@ export function renderScene(roomId, onInteraction) {
     renderHotspots(room.hotspots, interactionHandler);
   }
 
+  if (roomChanged) {
+    scene.classList.remove("room-entering");
+
+    void scene.offsetWidth;
+
+    scene.classList.add("room-entering");
+  }
+
   return true;
 }
 
 export function refreshTestingPanel() {
-    if (!testingMode || !currentRoom) return;
+  if (!testingMode || !currentRoom) return;
 
-    renderTestingPanel(
-        hotspots,
-        currentRoom,
-        interactionHandler
-    );
+  renderTestingPanel(hotspots, currentRoom, interactionHandler);
 }
 
 export function setTestingMode(enabled) {
@@ -89,4 +95,25 @@ export function isTestingMode() {
 
 export function getCurrentRoom() {
   return currentRoom;
+}
+
+export function preloadBackgrounds() {
+  const sources = new Set(
+    Object.values(rooms)
+      .map((room) => room.background)
+      .filter(Boolean),
+  );
+
+  return Promise.allSettled(
+    [...sources].map((source) => {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+
+        image.onload = () => resolve(source);
+        image.onerror = () => reject(source);
+
+        image.src = source;
+      });
+    }),
+  );
 }

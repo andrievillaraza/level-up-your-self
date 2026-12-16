@@ -5,7 +5,10 @@
 import { initializeNavigation, navigateTo } from "./core/navigation.js";
 import { initializeExhibit, openExhibit } from "./components/exhibit.js";
 import { setHotspotDebug } from "./core/hotspots.js";
-import { refreshTestingPanel } from "./core/scene.js";
+import {
+    refreshTestingPanel,
+    preloadBackgrounds
+} from "./core/scene.js";
 import { loadProgress, saveProgress } from "./core/storage.js";
 import { getState, updateState, resetState } from "./core/state.js";
 import { renderProgressTracker } from "./components/progress-tracker.js";
@@ -333,6 +336,7 @@ function handleDialogClose() {
 }
 
 function initializeApp() {
+  void preloadBackgrounds();
   loadProgress();
 
   initializeSettings();

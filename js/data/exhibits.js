@@ -61,6 +61,7 @@ export const exhibits = {
     id: "compass",
     gallery: "spiritual",
     title: "The Compass of Values",
+    image: "./assets/objects/spiritual/compass.png",
 
     description:
       "A compass provides direction when we are unsure where to go. In the same way, our personal values guide us when making decisions.",
@@ -117,6 +118,7 @@ export const exhibits = {
     id: "lantern",
     gallery: "spiritual",
     title: "The Lantern of Choices",
+    image: "./assets/objects/spiritual/lantern.png",
 
     description:
       "A lantern provides light in moments of uncertainty. It symbolizes the beliefs and personal values that guide us when facing difficult decisions.",
@@ -136,6 +138,7 @@ export const exhibits = {
     id: "heart",
     gallery: "spiritual",
     title: "The Heart of Understanding",
+    image: "./assets/objects/spiritual/heart.png",
 
     description:
       "A heart symbolizes compassion, acceptance, and our ability to connect with people despite differences in beliefs.",
