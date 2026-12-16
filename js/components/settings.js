@@ -4,7 +4,7 @@
 
 import { getState, updateState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
-import { applyAudioSettings } from "../core/audio.js";
+import { applyAudioSettings, playSound } from "../core/audio.js";
 import { createIcon, setButtonIcon } from "./icons.js";
 import { openGuide } from "./guide.js";
 
@@ -158,6 +158,8 @@ function appendAudioControl(
     slider.disabled = !toggle.checked;
 
     updatePreference(enabledKey, toggle.checked, feedback);
+
+    playSound("click");
   });
 
   slider.addEventListener("input", () => {
@@ -208,7 +210,11 @@ function appendButton(container, label, action) {
 
   setButtonIcon(button, iconName, label);
 
-  button.addEventListener("click", action);
+  button.addEventListener("click", () => {
+    playSound("click");
+
+    action();
+  });
 
   container.append(button);
 }

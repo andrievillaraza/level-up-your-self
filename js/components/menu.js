@@ -4,6 +4,7 @@
 
 import { getState, updateState, resetState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
+import { playSound } from "../core/audio.js";
 import { openGuide } from "./guide.js";
 
 export function renderMainMenu(container, onStart, onContinue) {
@@ -52,7 +53,10 @@ export function renderMainMenu(container, onStart, onContinue) {
       button.classList.add("button-danger");
     }
 
-    button.addEventListener("click", action);
+    button.addEventListener("click", () => {
+      playSound("click");
+      action();
+    });
 
     actions.append(button);
   }

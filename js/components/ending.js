@@ -3,6 +3,7 @@
  */
 
 import { getState } from "../core/state.js";
+import { playSound } from "../core/audio.js";
 import { setButtonIcon } from "./icons.js";
 
 const dialog = document.getElementById("exhibit-dialog");
@@ -97,29 +98,31 @@ function appendSummary(container, label, value) {
 }
 
 function appendButton(container, label, action) {
-    const button = document.createElement("button");
+  const button = document.createElement("button");
 
-    button.type = "button";
+  button.type = "button";
 
-    const icons = {
-        "Review My Journal": "journal",
-        "Revisit the Galleries": "map",
-        "Start a New Journey": "restart"
-    };
+  const icons = {
+    "Review My Journal": "journal",
+    "Revisit the Galleries": "map",
+    "Start a New Journey": "restart",
+  };
 
-    if (label === "Review My Journal") {
-        button.classList.add("button-primary");
-    } else if (label === "Start a New Journey") {
-        button.classList.add("button-danger");
+  if (label === "Review My Journal") {
+    button.classList.add("button-primary");
+  } else if (label === "Start a New Journey") {
+    button.classList.add("button-danger");
+  }
+
+  setButtonIcon(button, icons[label], label);
+
+  button.addEventListener("click", () => {
+    if (typeof action === "function") {
+      playSound("click");
+
+      action();
     }
+  });
 
-    setButtonIcon(button, icons[label], label);
-
-    button.addEventListener("click", () => {
-        if (typeof action === "function") {
-            action();
-        }
-    });
-
-    container.append(button);
+  container.append(button);
 }

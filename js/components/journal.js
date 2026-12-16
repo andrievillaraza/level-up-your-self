@@ -3,6 +3,7 @@
  */
 
 import { getState } from "../core/state.js";
+import { playSound } from "../core/audio.js";
 import { getGalleryExhibits } from "../data/exhibits.js";
 
 import { isOpeningComplete, isGalleryComplete } from "../core/progress.js";
@@ -90,6 +91,8 @@ export function openJournal() {
     }
 
     button.addEventListener("click", () => {
+      playSound("click");
+
       showPage(page);
     });
 
@@ -144,7 +147,11 @@ function showPage(page) {
 
   backButton.type = "button";
   setButtonIcon(backButton, "back", "Back to Journal");
-  backButton.addEventListener("click", openJournal);
+  backButton.addEventListener("click", () => {
+    playSound("click");
+
+    openJournal();
+  });
 
   content.append(container, backButton);
 }

@@ -9,6 +9,7 @@ import { renderValuePractice } from "./value-practice.js";
 import { renderPathwayExplanation } from "./pathway-explanation.js";
 import { getState, updateState, replaceState } from "../core/state.js";
 import { saveProgress } from "../core/storage.js";
+import { playSound } from "../core/audio.js";
 import { returnToLobby } from "../core/navigation.js";
 import { getGalleryArtifact } from "../data/artifacts.js";
 
@@ -194,6 +195,8 @@ function showActivityButton(exhibit) {
   }
 
   button.addEventListener("click", () => {
+    playSound("click");
+
     renderActivity(exhibit.activityId, content, (answer) => {
       saveActivityAnswer(exhibit.activityId, answer, () => {
         title.textContent = exhibit.title;
@@ -281,6 +284,8 @@ function finishExhibit(exhibit) {
   if (galleryCompleted) {
     showGalleryCompletion(exhibit.gallery);
   } else {
+    playSound("journal");
+
     showExhibitCompletion(exhibit);
   }
 }
@@ -307,6 +312,12 @@ function showExhibitCompletion(exhibit) {
 function showGalleryCompletion(galleryId) {
   const artifact = getGalleryArtifact(galleryId);
   const progress = getOverallProgress();
+
+  if (progress.completed === progress.total) {
+    playSound("unlock");
+  } else if (artifact) {
+    playSound("artifact");
+  }
 
   title.textContent = "Gallery Completed!";
   content.replaceChildren();
@@ -405,5 +416,9 @@ function showGalleryCompletion(galleryId) {
 }
 
 export function closeExhibit() {
+  if (!dialog.open) return;
+
+  playSound("click");
+
   dialog.close();
 }
