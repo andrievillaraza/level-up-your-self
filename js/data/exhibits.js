@@ -264,6 +264,7 @@ export const exhibits = {
     id: "pathway",
     gallery: "meaning",
     title: "The Pathway of Purpose",
+    image: "./assets/objects/meaning/pathway.png",
 
     description:
       "The path divides into many directions, and no single road is right for everyone. Each choice can teach us something about what matters to us.",
@@ -283,6 +284,7 @@ export const exhibits = {
     id: "star",
     gallery: "meaning",
     title: "The Guiding Star",
+    image: "./assets/objects/meaning/star.png",
 
     description:
       "Travelers once looked at the stars to find their direction. Our hopes and dreams can guide us in a similar way, even when we have not reached them yet.",
@@ -302,6 +304,7 @@ export const exhibits = {
     id: "bridge",
     gallery: "meaning",
     title: "The Bridge of Courage",
+    image: "./assets/objects/meaning/bridge.png",
 
     description:
       "A bridge connects where we are with where we are going. Moving to a new school, meeting new people, or starting a new dream can feel like crossing one.",
@@ -321,6 +324,7 @@ export const exhibits = {
     id: "open-door",
     gallery: "meaning",
     title: "The Door of Possibilities",
+    image: "./assets/objects/meaning/open-door.png",
 
     description:
       "An open door can mean a new opportunity or a fresh start. We do not always know what is on the other side, but we can choose to take a look.",
@@ -332,6 +336,7 @@ export const exhibits = {
     id: "mountain",
     gallery: "meaning",
     title: "The Mountain of Perseverance",
+    image: "./assets/objects/meaning/mountain.png",
 
     description:
       "A mountain is climbed one step at a time. Some goals need effort, rest, and help from others.",
@@ -383,6 +388,7 @@ export const exhibits = {
     id: "goal-board",
     gallery: "growth",
     title: "The Goal Board",
+    image: "./assets/objects/growth/goal-board.png",
 
     description:
       "A goal board turns a wish into a plan. Writing down a small and clear goal makes it easier to know what to do next.",
@@ -404,6 +410,7 @@ export const exhibits = {
     id: "bookshelf",
     gallery: "growth",
     title: "The Bookshelf of Learning",
+    image: "./assets/objects/growth/bookshelf.png",
 
     description:
       "Each book is a chance to learn something new. Learning also happens through people, practice, and experience.",
@@ -415,6 +422,7 @@ export const exhibits = {
     id: "achievement-wall",
     gallery: "growth",
     title: "The Wall of Achievements",
+    image: "./assets/objects/growth/achievement-wall.png",
 
     description:
       "This wall celebrates effort and progress, not only medals. Finishing something difficult or trying again after a mistake also counts.",
