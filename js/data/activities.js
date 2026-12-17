@@ -452,6 +452,7 @@ export const activities = {
     type: "textile-matching",
     title: "Threads of Filipino Identity",
     question: "Drag each textile to the community known for weaving it.",
+    mapImage: "./assets/objects/filipino/regional-map.png",
     items: [
       {
         id: "inabel",
@@ -484,26 +485,36 @@ export const activities = {
         id: "region-1",
         text: "Ilocano — Pinili, Ilocos Norte",
         correctItem: "inabel",
+        x: 39.96,
+        y: 22.65,
       },
       {
         id: "region-2",
         text: "Weaving families of Aklan — Aklan, Panay Island",
         correctItem: "pina",
+        x: 67.97,
+        y: 54.69,
       },
       {
         id: "region-3",
         text: "Hiligaynon and Kiniray-a — Miagao, Iloilo",
         correctItem: "hablon",
+        x: 35.16,
+        y: 65.62,
       },
       {
         id: "region-4",
         text: "T'boli — Lake Sebu, South Cotabato",
         correctItem: "tnalak",
+        x: 73.47,
+        y: 86.78,
       },
       {
         id: "region-5",
         text: "Tausug — Parang, Sulu",
         correctItem: "pis-syabit",
+        x: 43,
+        y: 88.49,
       },
     ],
     feedback:

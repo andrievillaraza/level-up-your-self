@@ -212,7 +212,10 @@ function showActivityButton(exhibit) {
         showResearchFeedback(exhibit, () => {
           if (exhibit.gallery === "filipino" && exhibit.id === "bayanihan") {
             showValuePractice(exhibit);
-          } else if (exhibit.gallery === "meaning" && exhibit.id === "pathway") {
+          } else if (
+            exhibit.gallery === "meaning" &&
+            exhibit.id === "pathway"
+          ) {
             showPathwayExplanation(exhibit);
           } else if (exhibit.growthPlanner) {
             showGrowthPlanner(exhibit);
@@ -361,10 +364,17 @@ function showGalleryCompletion(galleryId) {
   const artifact = getGalleryArtifact(galleryId);
   const progress = getOverallProgress();
 
-  if (progress.completed === progress.total) {
-    playSound("unlock");
-  } else if (artifact) {
+  if (artifact) {
     playSound("artifact");
+
+    document.dispatchEvent(
+      new CustomEvent("artifact-earned", {
+        detail: {
+          artifact,
+          final: progress.completed === progress.total,
+        },
+      }),
+    );
   }
 
   title.textContent = "Gallery Completed!";

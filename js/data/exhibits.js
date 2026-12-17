@@ -173,9 +173,10 @@ export const exhibits = {
   },
 
   parol: {
-    id: "parol",
-    gallery: "filipino",
-    title: "The Lantern of Traditions",
+  id: "parol",
+  gallery: "filipino",
+  title: "The Lantern of Traditions",
+  image: "./assets/objects/filipino/parol.png",
 
     description:
       "The parol is a Christmas lantern, often shaped like a star, that is familiar in many Filipino communities. The star is commonly linked to the Star of Bethlehem.",
@@ -195,9 +196,10 @@ export const exhibits = {
   },
 
   bayanihan: {
-    id: "bayanihan",
-    gallery: "filipino",
-    title: "The Spirit of Bayanihan",
+  id: "bayanihan",
+  gallery: "filipino",
+  title: "The Spirit of Bayanihan",
+  image: "./assets/objects/filipino/bayanihan.png",
 
     description:
       "Neighbors lift a house together and carry it to a new place. This is one well-known picture of bayanihan. Today, the same spirit can appear when people help after a storm, share food, or work on a community project.",
@@ -217,9 +219,10 @@ export const exhibits = {
   },
 
   "regional-textile": {
-    id: "regional-textile",
-    gallery: "filipino",
-    title: "Threads of Heritage",
+  id: "regional-textile",
+  gallery: "filipino",
+  title: "Threads of Heritage",
+  image: "./assets/objects/filipino/regional-textile.png",
 
     description:
       "Woven cloth carries the skill and stories of the people who make it. Each textile here comes from a specific community, so its name, material, and patterns should be credited to that community.",
@@ -239,9 +242,10 @@ export const exhibits = {
   },
 
   "bahay-kubo": {
-    id: "bahay-kubo",
-    gallery: "filipino",
-    title: "The Bahay Kubo",
+  id: "bahay-kubo",
+  gallery: "filipino",
+  title: "The Bahay Kubo",
+  image: "./assets/objects/filipino/bahay-kubo.png",
 
     description:
       "The bahay kubo is a traditional house often made with light materials such as bamboo and nipa. Houses in the Philippines differ by place, climate, and period, so this is only one example.",
@@ -250,9 +254,10 @@ export const exhibits = {
   },
 
   jeepney: {
-    id: "jeepney",
-    gallery: "filipino",
-    title: "The Filipino Jeepney",
+  id: "jeepney",
+  gallery: "filipino",
+  title: "The Filipino Jeepney",
+  image: "./assets/objects/filipino/jeepney.png",
 
     description:
       "The jeepney is a recognizable public vehicle, known for bright colors and hand-painted art. Its look and routes differ from place to place.",

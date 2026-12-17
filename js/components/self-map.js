@@ -32,13 +32,18 @@ export function openSelfMap(onContinue) {
   subtitle.textContent = "A Journey of Self-Discovery";
 
   header.append(heading, subtitle);
-  selfMap.append(header);
+  const board = document.createElement("div");
+  board.className = "self-map-board";
 
-  renderMaterialSection(selfMap, state);
-  renderSpiritualSection(selfMap, state);
-  renderFilipinoSection(selfMap, state);
-  renderMeaningSection(selfMap, state);
-  renderGrowthSection(selfMap, state);
+  board.append(header);
+
+  renderMaterialSection(board, state);
+  renderSpiritualSection(board, state);
+  renderFilipinoSection(board, state);
+  renderMeaningSection(board, state);
+  renderGrowthSection(board, state);
+
+  selfMap.append(board);
 
   const footer = document.createElement("footer");
   footer.className = "self-map-footer";
@@ -97,16 +102,22 @@ function createSection(container, heading, topic) {
   section.className = "self-map-section";
 
   const title = document.createElement("h3");
-  title.textContent = heading;
+  title.textContent = topic;
+
+  const body = document.createElement("div");
+  body.className = "self-map-section-body";
+  body.tabIndex = 0;
+  body.setAttribute("aria-label", topic + " reflections");
 
   const subtitle = document.createElement("p");
   subtitle.className = "self-map-topic";
-  subtitle.textContent = topic;
+  subtitle.textContent = heading;
 
-  section.append(title, subtitle);
+  body.append(subtitle);
+  section.append(title, body);
   container.append(section);
 
-  return section;
+  return body;
 }
 
 function appendAnswer(container, label, answer) {

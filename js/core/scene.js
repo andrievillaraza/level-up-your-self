@@ -3,7 +3,9 @@
  * and displays a loading indicator for room backgrounds.
  */
 
+import { playSound } from "./audio.js";
 import { rooms } from "../data/rooms.js";
+import { isRoomUnlocked } from "./progress.js";
 
 import { renderHotspots, clearHotspots } from "./hotspots.js";
 
@@ -42,9 +44,13 @@ scene.append(loadingIndicator);
 let currentRoom = null;
 let interactionHandler = null;
 
-let testingMode = true;
+let testingMode = false;
 let loadingRequest = 0;
 let loadingTimer = null;
+let pendingLobbyUnlock = false;
+let lobbyRevealImage = null;
+
+const unlockedLobby = "./assets/backgrounds/lobby-unlocked.png";
 
 function resetHotspotLayout() {
   hotspots.style.removeProperty("inset");
@@ -88,7 +94,9 @@ function updateHotspotLayout() {
   const height = imageHeight * scale;
 
   const left = (sceneWidth - width) / 2;
-  const top = (sceneHeight - height) / 2;
+
+  const top =
+    currentRoom === "lobby" && fit === "cover" ? 0 : (sceneHeight - height) / 2;
 
   hotspots.style.inset = "auto";
   hotspots.style.left = `${left}px`;
@@ -113,8 +121,100 @@ function hideLoadingIndicator() {
   loadingIndicator.hidden = true;
 }
 
+export function queueLobbyUnlock() {
+  pendingLobbyUnlock = true;
+}
+
+export async function revealLobbyUnlock() {
+  if (
+    !pendingLobbyUnlock ||
+    currentRoom !== "lobby" ||
+    !isRoomUnlocked("reflection") ||
+    testingMode ||
+    lobbyRevealImage
+  ) {
+    return;
+  }
+
+  const request = loadingRequest;
+
+  const overlay = new Image();
+  overlay.className = "lobby-unlock-overlay";
+  overlay.alt = "";
+  overlay.src = unlockedLobby;
+
+  lobbyRevealImage = overlay;
+
+  try {
+    await overlay.decode();
+
+    if (
+      currentRoom !== "lobby" ||
+      request !== loadingRequest ||
+      lobbyRevealImage !== overlay
+    ) {
+      return;
+    }
+
+    pendingLobbyUnlock = false;
+
+    playSound("unlock");
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      background.src = unlockedLobby;
+      return;
+    }
+
+    const style = getComputedStyle(background);
+
+    overlay.style.objectFit = style.objectFit;
+    overlay.style.objectPosition = style.objectPosition;
+
+    background.after(overlay);
+
+    await overlay.animate(
+      [
+        { opacity: 0, offset: 0 },
+        { opacity: 0, offset: 0.25 },
+        { opacity: 1, offset: 1 },
+      ],
+      {
+        duration: 1800,
+        easing: "ease-in-out",
+        fill: "forwards",
+      },
+    ).finished;
+
+    if (currentRoom === "lobby" && request === loadingRequest) {
+      background.src = unlockedLobby;
+
+      await background.decode();
+    }
+  } catch (error) {
+    console.warn("Lobby unlock animation unavailable:", error);
+
+    if (currentRoom === "lobby" && request === loadingRequest) {
+      background.src = unlockedLobby;
+      pendingLobbyUnlock = false;
+    }
+  } finally {
+    overlay.remove();
+
+    if (lobbyRevealImage === overlay) {
+      lobbyRevealImage = null;
+    }
+  }
+}
+
 function loadRoomBackground(room) {
   const request = ++loadingRequest;
+
+  lobbyRevealImage?.remove();
+  lobbyRevealImage = null;
+
+  if (!isRoomUnlocked("reflection")) {
+    pendingLobbyUnlock = false;
+  }
 
   hideLoadingIndicator();
 
@@ -127,7 +227,10 @@ function loadRoomBackground(room) {
     return;
   }
 
-  background.src = room.background;
+  background.src =
+    room.id === "lobby" && isRoomUnlocked("reflection") && !pendingLobbyUnlock
+      ? unlockedLobby
+      : room.background;
 
   if (background.complete) {
     return;
@@ -163,6 +266,8 @@ export function renderScene(roomId, onInteraction) {
 
   currentRoom = roomId;
   interactionHandler = onInteraction;
+
+  scene.dataset.room = roomId;
 
   roomName.textContent = room.name;
 
@@ -243,6 +348,7 @@ export function preloadBackgrounds() {
       .filter(Boolean),
   );
 
+  sources.add("./assets/backgrounds/lobby-unlocked.png");
   return Promise.allSettled(
     [...sources].map((source) => {
       return new Promise((resolve, reject) => {

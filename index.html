@@ -10,7 +10,7 @@
 
     <title>Level Up Your Self</title>
 
-    <link rel="icon" type="image/png" href="./assets/icons/logo.png">
+    <link rel="icon" type="image/png" href="./assets/icons/logo.png" />
     <link rel="stylesheet" href="./css/style.css" />
     <script type="module" src="./js/main.js"></script>
   </head>
@@ -61,5 +61,35 @@
         </button>
       </dialog>
     </main>
+
+    <dialog id="orientation-dialog" aria-labelledby="orientation-title">
+      <div class="orientation-content">
+        <div class="orientation-phone" aria-hidden="true"></div>
+
+        <h2 id="orientation-title">Rotate Your Device</h2>
+
+        <p>Turn your device sideways to continue your journey.</p>
+      </div>
+    </dialog>
+
+    <dialog id="fullscreen-dialog" aria-labelledby="fullscreen-title">
+      <div class="fullscreen-content">
+        <div class="fullscreen-icon" aria-hidden="true"></div>
+
+        <h2 id="fullscreen-title">Enter Fullscreen</h2>
+
+        <p id="fullscreen-message">
+          Enter fullscreen for the best museum experience.
+        </p>
+
+        <button id="enter-fullscreen" class="button-primary" type="button">
+          Enter Fullscreen
+        </button>
+
+        <button id="fullscreen-continue" type="button" hidden>
+          Continue Without Fullscreen
+        </button>
+      </div>
+    </dialog>
   </body>
 </html>

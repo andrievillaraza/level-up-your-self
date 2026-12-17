@@ -7,7 +7,7 @@ import { playSound } from "../core/audio.js";
 import { getGalleryExhibits } from "../data/exhibits.js";
 
 import { isOpeningComplete, isGalleryComplete } from "../core/progress.js";
-import { createIcon, setButtonIcon } from "./icons.js";
+import { createIcon } from "./icons.js";
 
 const dialog = document.getElementById("exhibit-dialog");
 const title = document.getElementById("exhibit-title");
@@ -46,21 +46,47 @@ const pages = [
 
 export function openJournal() {
   title.textContent = "Self-Discovery Journal";
-
   content.replaceChildren();
 
-  const description = document.createElement("p");
-  description.textContent =
-    "Every discovery brings you closer to understanding yourself. Revisit your thoughts and reflections throughout your journey.";
+  const book = document.createElement("div");
+  book.className = "journal-book";
+
+  const leftPage = document.createElement("section");
+  leftPage.className = "journal-index";
+
+  const leftHeading = document.createElement("h3");
+  leftHeading.className = "journal-book-heading";
+  leftHeading.textContent = "Chapters";
 
   const list = document.createElement("div");
   list.className = "journal-pages";
+
+  const rightPage = document.createElement("section");
+  rightPage.className = "journal-reader";
+
+  const rightHeading = document.createElement("h3");
+  rightHeading.className = "journal-book-heading";
+  rightHeading.textContent = "My Discoveries";
+
+  const reader = document.createElement("div");
+  reader.className = "journal-page-content";
+  reader.tabIndex = 0;
+  reader.setAttribute("aria-label", "Journal reflections");
+
+  const description = document.createElement("p");
+  description.className = "journal-empty";
+  description.textContent =
+    "Select an unlocked chapter to revisit your discoveries and reflections.";
+
+  reader.append(description);
 
   pages.forEach((page, index) => {
     const button = document.createElement("button");
 
     button.type = "button";
     button.className = "journal-page-button";
+    button.dataset.pageId = page.id;
+    button.setAttribute("aria-pressed", "false");
 
     const unlocked = isPageUnlocked(page.id);
 
@@ -82,7 +108,6 @@ export function openJournal() {
     status.textContent = unlocked ? "Unlocked" : "Locked";
 
     details.append(chapter, name);
-
     button.append(icon, details, status);
 
     if (!unlocked) {
@@ -92,14 +117,17 @@ export function openJournal() {
 
     button.addEventListener("click", () => {
       playSound("click");
-
-      showPage(page);
+      showPage(page, reader, list);
     });
 
     list.append(button);
   });
 
-  content.append(description, list);
+  leftPage.append(leftHeading, list);
+  rightPage.append(rightHeading, reader);
+
+  book.append(leftPage, rightPage);
+  content.append(book);
 
   if (!dialog.open) {
     dialog.showModal();
@@ -118,15 +146,22 @@ function isPageUnlocked(pageId) {
   return isGalleryComplete(pageId);
 }
 
-function showPage(page) {
+function showPage(page, container, list) {
   if (!isPageUnlocked(page.id)) return;
 
-  title.textContent = page.title;
+  container.replaceChildren();
 
-  content.replaceChildren();
+  list.querySelectorAll(".journal-page-button").forEach((button) => {
+    const selected = button.dataset.pageId === page.id;
 
-  const container = document.createElement("div");
-  container.className = "journal-page-content";
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+
+  const heading = document.createElement("h2");
+  heading.textContent = page.title;
+
+  container.append(heading);
 
   const state = getState();
 
@@ -143,17 +178,7 @@ function showPage(page) {
       renderGalleryPage(container, page.id, state);
   }
 
-  const backButton = document.createElement("button");
-
-  backButton.type = "button";
-  setButtonIcon(backButton, "back", "Back to Journal");
-  backButton.addEventListener("click", () => {
-    playSound("click");
-
-    openJournal();
-  });
-
-  content.append(container, backButton);
+  container.scrollTop = 0;
 }
 
 function renderOpeningPage(container, state) {

@@ -38,6 +38,7 @@ export function renderProgressTracker(container) {
 
         const slot = document.createElement("span");
         slot.className = "artifact-slot";
+        slot.dataset.artifactId = artifact.id;
         slot.title = `${artifact.name} — ${collected ? "Collected" : "Not collected"}`;
 
         slot.setAttribute("aria-hidden", "true");

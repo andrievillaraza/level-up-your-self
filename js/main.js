@@ -2,13 +2,19 @@
  * starts the game and handles screens and player interactions.
  */
 
+import { animateArtifactReveal } from "./components/celebrations.js";
 import { initializeNavigation, navigateTo } from "./core/navigation.js";
 import { initializeExhibit, openExhibit } from "./components/exhibit.js";
 import { setHotspotDebug } from "./core/hotspots.js";
+import { getArtifact } from "./data/artifacts.js";
+
 import {
-    refreshTestingPanel,
-    preloadBackgrounds
+  refreshTestingPanel,
+  preloadBackgrounds,
+  queueLobbyUnlock,
+  revealLobbyUnlock,
 } from "./core/scene.js";
+
 import { loadProgress, saveProgress } from "./core/storage.js";
 import { getState, updateState, resetState } from "./core/state.js";
 import { renderProgressTracker } from "./components/progress-tracker.js";
@@ -33,6 +39,16 @@ const mapButton = document.getElementById("map-button");
 const settingsButton = document.getElementById("settings-button");
 
 let activeMusic = "menu";
+let pendingArtifact = null;
+let artifactAnimating = false;
+
+document.addEventListener("artifact-earned", (event) => {
+  pendingArtifact = event.detail.artifact;
+
+  if (event.detail.final) {
+    queueLobbyUnlock();
+  }
+});
 
 function updateProgressTracker() {
   renderProgressTracker(progressTracker);
@@ -100,7 +116,7 @@ function showMuseum() {
 
   updateProgressTracker();
 
-  setHotspotDebug(true);
+  setHotspotDebug(false);
 
   changeMusic(getState().currentRoom);
 }
@@ -143,6 +159,10 @@ function handleNavigation(roomId) {
   }
 
   updateProgressTracker();
+
+  if (!exhibitDialog.open && !artifactAnimating) {
+    void revealLobbyUnlock();
+  }
 }
 
 function handleJournal() {
@@ -306,6 +326,23 @@ function handleInteraction(hotspot) {
       openOpeningObject(hotspot.target);
       break;
 
+    case "artifact-review": {
+      const artifact = getArtifact(hotspot.target);
+
+      if (artifact && getState().artifacts.includes(artifact.id)) {
+        playSound("click");
+
+        openExhibit({
+          title: artifact.name,
+          description: artifact.description,
+          image: artifact.image,
+          required: false,
+        });
+      }
+
+      break;
+    }
+
     case "reflection":
       playSound("click");
       handleFinalReflection();
@@ -316,12 +353,29 @@ function handleInteraction(hotspot) {
   }
 }
 
-function handleDialogClose() {
+async function handleDialogClose() {
+  if (artifactAnimating) return;
+
+  if (pendingArtifact && !museum.hidden) {
+    const artifact = pendingArtifact;
+    pendingArtifact = null;
+    artifactAnimating = true;
+
+    try {
+      await animateArtifactReveal(artifact);
+    } catch (error) {
+      console.warn("Artifact animation unavailable:", error);
+    } finally {
+      artifactAnimating = false;
+    }
+  }
+
   updateProgressTracker();
 
   if (museum.hidden) return;
 
   refreshTestingPanel();
+  void revealLobbyUnlock();
 
   const currentRoom = getState().currentRoom;
 
@@ -356,3 +410,109 @@ function initializeApp() {
 }
 
 initializeApp();
+
+// require landscape on mobile devices
+
+// require landscape and fullscreen on mobile devices
+
+const orientationDialog = document.getElementById("orientation-dialog");
+const fullscreenDialog = document.getElementById("fullscreen-dialog");
+
+const enterFullscreenButton = document.getElementById("enter-fullscreen");
+const fullscreenContinue = document.getElementById("fullscreen-continue");
+const fullscreenMessage = document.getElementById("fullscreen-message");
+
+const portraitMode = window.matchMedia(
+  "(screen) and (orientation: portrait) and (pointer: coarse), " +
+    "screen and (orientation: portrait) and (max-width: 767px)",
+);
+
+const mobileMode = window.matchMedia("screen and (pointer: coarse)");
+
+let fullscreenBypassed = false;
+let isPrinting = false;
+
+function closeDisplayDialog(dialog) {
+  if (dialog.open) {
+    dialog.close();
+  }
+}
+
+function checkDisplayMode() {
+  if (isPrinting) {
+    closeDisplayDialog(orientationDialog);
+    closeDisplayDialog(fullscreenDialog);
+    return;
+  }
+
+  if (portraitMode.matches) {
+    closeDisplayDialog(fullscreenDialog);
+
+    if (!orientationDialog.open) {
+      orientationDialog.showModal();
+    }
+
+    return;
+  }
+
+  closeDisplayDialog(orientationDialog);
+
+  const requiresFullscreen =
+    mobileMode.matches &&
+    document.fullscreenEnabled &&
+    typeof document.documentElement.requestFullscreen === "function" &&
+    !document.fullscreenElement &&
+    !fullscreenBypassed;
+
+  if (requiresFullscreen) {
+    if (!fullscreenDialog.open) {
+      fullscreenDialog.showModal();
+    }
+  } else {
+    closeDisplayDialog(fullscreenDialog);
+  }
+}
+
+enterFullscreenButton.addEventListener("click", async () => {
+  try {
+    await document.documentElement.requestFullscreen();
+
+    checkDisplayMode();
+  } catch {
+    fullscreenMessage.textContent =
+      "Fullscreen is unavailable. Try another browser or continue without it.";
+
+    fullscreenContinue.hidden = false;
+  }
+});
+
+fullscreenContinue.addEventListener("click", () => {
+  fullscreenBypassed = true;
+
+  checkDisplayMode();
+});
+
+orientationDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+});
+
+fullscreenDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+});
+
+portraitMode.addEventListener("change", checkDisplayMode);
+mobileMode.addEventListener("change", checkDisplayMode);
+
+document.addEventListener("fullscreenchange", checkDisplayMode);
+
+window.addEventListener("beforeprint", () => {
+  isPrinting = true;
+  checkDisplayMode();
+});
+
+window.addEventListener("afterprint", () => {
+  isPrinting = false;
+  checkDisplayMode();
+});
+
+checkDisplayMode();
